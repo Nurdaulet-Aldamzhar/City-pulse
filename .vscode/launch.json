@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach to NestJS (сначала: npm run start:debug -w backend)",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "sourceMaps": true,
+      "cwd": "${workspaceFolder}/backend"
+    },
+    {
+      "name": "Jest: тесты бэкенда",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["test", "-w", "backend"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "jest.rootPath": "backend",
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/data": true
+  }
+}
