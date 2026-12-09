@@ -47,15 +47,15 @@ const STEPS = [
   },
   {
     number: "03",
-    title: "Проблема попадёт в систему",
+    title: "Обращение появится в системе",
     description:
-      "Обращение появится в системе обработки и будет доступно администрации.",
+      "Информация будет доступна администрации для анализа и обработки.",
   },
   {
     number: "04",
-    title: "Следите за результатом",
+    title: "Администрация рассмотрит",
     description:
-      "Зарегистрированные жители смогут следить за своими обращениями в личном кабинете.",
+      "Обращения помогают выявлять повторяющиеся проблемы и определять приоритеты.",
   },
 ];
 
@@ -71,6 +71,7 @@ export function ResidentPage() {
   function fillExample(example: string) {
     setText(example);
     textareaRef.current?.focus();
+
     document.getElementById("report")?.scrollIntoView({
       behavior: "smooth",
       block: "center",
@@ -108,6 +109,7 @@ export function ResidentPage() {
               Сообщить о проблеме
               <span aria-hidden="true">↗</span>
             </a>
+
             <a className="cp-secondary-link" href="#how">
               Как это работает <span aria-hidden="true">↓</span>
             </a>
@@ -128,6 +130,7 @@ export function ResidentPage() {
               <span className="cp-form-label">ВАШ ГОРОД. ВАШ ГОЛОС.</span>
               <h2>Что нужно изменить?</h2>
             </div>
+
             <div className="cp-form-icon" aria-hidden="true">
               ↗
             </div>
@@ -142,6 +145,26 @@ export function ResidentPage() {
             onTextChange={setText}
             textareaRef={textareaRef}
           />
+
+          <div className="cp-examples">
+            <span className="cp-examples-label">
+              НЕ ЗНАЕТЕ, С ЧЕГО НАЧАТЬ? ВЫБЕРИТЕ ПРИМЕР:
+            </span>
+
+            <div className="cp-example-list">
+              {EXAMPLES.map((example) => (
+                <button
+                  className="cp-example-button"
+                  type="button"
+                  key={example}
+                  onClick={() => fillExample(example)}
+                >
+                  <span aria-hidden="true">+</span>
+                  {example}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="cp-form-bottom">
             <span>01 / ОБРАЩЕНИЕ ЖИТЕЛЯ</span>
@@ -164,6 +187,7 @@ export function ResidentPage() {
             <span>оставаться незамеченными.</span>
           </h2>
         </div>
+
         <div className="cp-intro-right">
           <p>
             Разбитые дороги, неработающие фонари, мусор и проблемы с отоплением
@@ -179,6 +203,7 @@ export function ResidentPage() {
             <p className="eyebrow">ВОЗМОЖНОСТИ ПЛАТФОРМЫ</p>
             <h2>Больше, чем просто жалоба.</h2>
           </div>
+
           <p>
             Технологии помогают превращать отдельные сообщения в понятную
             картину городских проблем.
@@ -192,8 +217,10 @@ export function ResidentPage() {
                 <span className="cp-feature-icon">{feature.icon}</span>
                 <span className="cp-feature-number">{feature.number}</span>
               </div>
+
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
+
               <span className="cp-feature-arrow" aria-hidden="true">
                 ↗
               </span>
@@ -205,11 +232,13 @@ export function ResidentPage() {
       <section className="cp-how" id="how">
         <div className="cp-how-heading">
           <p className="eyebrow">ПРОСТОЙ ПУТЬ К ИЗМЕНЕНИЯМ</p>
+
           <h2>
             От сообщения
             <br />
             <span>до понимания проблемы.</span>
           </h2>
+
           <p>
             Никаких сложных форм. Только описание ситуации, интеллектуальный
             анализ и единая система обращений.
@@ -220,10 +249,12 @@ export function ResidentPage() {
           {STEPS.map((step) => (
             <article className="cp-timeline-item" key={step.number}>
               <div className="cp-timeline-number">{step.number}</div>
+
               <div>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
               </div>
+
               <span className="cp-timeline-arrow" aria-hidden="true">
                 ↗
               </span>
@@ -235,16 +266,19 @@ export function ResidentPage() {
       <section className="cp-bottom-cta">
         <div>
           <p className="eyebrow">CITYPULSE AI · ПЕТРОПАВЛОВСК</p>
+
           <h2>
             Твой город.
             <br />
             Твой голос. Твои изменения.
           </h2>
+
           <p>
             Не оставайтесь в стороне. Расскажите о проблеме, которую важно
             решить.
           </p>
         </div>
+
         <a href="#report" className="btn cp-cta-btn">
           Отправить обращение <span aria-hidden="true">↗</span>
         </a>
