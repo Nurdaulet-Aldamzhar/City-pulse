@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
-import { api } from './api';
-import { Header } from './components/Header';
-import { AdminPage } from './pages/AdminPage';
-import { ResidentPage } from './pages/ResidentPage';
-import type { AppConfig } from './types';
+import "./styles.css";
+import { useEffect, useState } from "react";
+import { HashRouter, Route, Routes } from "react-router-dom";
+import { api } from "./api";
+import { Header } from "./components/Header";
+import { AdminPage } from "./pages/AdminPage";
+import { ResidentPage } from "./pages/ResidentPage";
+import type { AppConfig } from "./types";
 
 export function App() {
   const [config, setConfig] = useState<AppConfig | null>(null);
@@ -12,7 +13,7 @@ export function App() {
 
   // Районы и название города приходят с бэкенда один раз при старте.
   useEffect(() => {
-    api<AppConfig>('/api/config')
+    api<AppConfig>("/api/config")
       .then(setConfig)
       .catch(() => setOffline(true));
   }, []);
@@ -30,7 +31,9 @@ export function App() {
           <span>
             <b>CityPulse AI</b> · AI-анализ обращений жителей
           </span>
-          <span className="muted">{offline ? 'нет связи с сервером' : (config?.city ?? '')}</span>
+          <span className="muted">
+            {offline ? "нет связи с сервером" : (config?.city ?? "")}
+          </span>
         </footer>
       </div>
     </HashRouter>

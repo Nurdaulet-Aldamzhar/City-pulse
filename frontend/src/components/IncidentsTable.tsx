@@ -1,97 +1,380 @@
-import { useState } from 'react';
-import { api } from '../api';
-import { STATUS_RU, ago } from '../format';
-import type { Cluster, ClusterStatus } from '../types';
-import { CategoryChip } from './CategoryChip';
+import { useMemo, useState } from "react";
+import { api } from "../api";
+import { STATUS_RU, ago } from "../format";
+import type { Cluster, ClusterStatus, Complaint } from "../types";
 
 interface Props {
   clusters: Cluster[];
-  /** Вызывается после смены статуса, чтобы перезагрузить данные. */
   onChanged: () => Promise<void> | void;
 }
 
-/** Инциденты: объединённые обращения. Статус можно менять прямо в таблице. */
-export function IncidentsTable({ clusters, onChanged }: Props) {
-  const [error, setError] = useState('');
-  const [busyId, setBusyId] = useState<number | null>(null);
+type StatusFilter = "all" | ClusterStatus;
 
-  async function changeStatus(id: number, status: ClusterStatus) {
-    setBusyId(id);
-    setError('');
+export function IncidentsTable({ clusters, onChanged }: Props) {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  const [selected, setSelected] = useState<Cluster | null>(null);
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
+
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
+
+  const filteredClusters = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return clusters.filter((cluster) => {
+      const matchesSearch =
+        !query ||
+        String(cluster.id).includes(query) ||
+        cluster.title.toLowerCase().includes(query) ||
+        cluster.categoryLabel.toLowerCase().includes(query) ||
+        (cluster.district?.name ?? "").toLowerCase().includes(query);
+
+      const matchesStatus =
+        statusFilter === "all" || cluster.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [clusters, search, statusFilter]);
+
+  async function openDetails(cluster: Cluster) {
+    setSelected(cluster);
+    setComplaints([]);
+    setDetailsError("");
+    setLoadingDetails(true);
+
     try {
-      await api(`/api/clusters/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
-      await onChanged();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось сохранить статус');
+      const result = await api<Complaint[]>(
+        `/api/complaints?cluster=${cluster.id}`,
+      );
+      setComplaints(result);
+    } catch (error) {
+      setDetailsError(
+        error instanceof Error
+          ? error.message
+          : "Не удалось загрузить обращения",
+      );
     } finally {
-      setBusyId(null);
+      setLoadingDetails(false);
     }
   }
 
+  async function changeStatus(cluster: Cluster, status: ClusterStatus) {
+    if (cluster.status === status) return;
+
+    setUpdatingId(cluster.id);
+
+    try {
+      await api(`/api/clusters/${cluster.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+
+      await onChanged();
+
+      if (selected?.id === cluster.id) {
+        setSelected({ ...cluster, status });
+      }
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Не удалось изменить статус",
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  function exportToCSV() {
+    if (filteredClusters.length === 0) return;
+
+    const headers = [
+      "ID",
+      "Название",
+      "Категория",
+      "Район",
+      "Количество обращений",
+      "Срочность",
+      "Статус",
+      "Первое обращение",
+      "Последнее обращение",
+    ];
+
+    const escapeCSV = (value: string | number) =>
+      `"${String(value).replace(/"/g, '""')}"`;
+
+    const rows = filteredClusters.map((cluster) => [
+      cluster.id,
+      cluster.title,
+      cluster.categoryLabel,
+      cluster.district?.name ?? "Не определён",
+      cluster.count,
+      cluster.urgencyLabel,
+      STATUS_RU[cluster.status],
+      new Date(cluster.firstAt).toLocaleString("ru-RU"),
+      new Date(cluster.lastAt).toLocaleString("ru-RU"),
+    ]);
+
+    const csv = [
+      headers.map(escapeCSV).join(";"),
+      ...rows.map((row) => row.map(escapeCSV).join(";")),
+    ].join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `citypulse-incidents-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <section className="card" aria-labelledby="inc-title">
-      <div className="card-head">
-        <h2 id="inc-title">Инциденты</h2>
-        <span className="muted small">
-          {error || `Показано ${clusters.length}. Сначала самые срочные и крупные.`}
-        </span>
+    <section className="incidents-section">
+      <div className="incidents-header">
+        <div>
+          <h2>Инциденты</h2>
+          <p>Обращения жителей, объединённые по проблемам</p>
+        </div>
+
+        <div className="incidents-header-actions">
+          <span className="incident-count">
+            {filteredClusters.length} из {clusters.length}
+          </span>
+
+          <button
+            type="button"
+            className="incident-export-button"
+            onClick={exportToCSV}
+            disabled={filteredClusters.length === 0}
+          >
+            <span>↓</span> Экспорт CSV
+          </button>
+        </div>
       </div>
-      <div className="table-wrap">
-        <table className="table">
+
+      <div className="incident-filters">
+        <input
+          type="search"
+          placeholder="Поиск по названию, району или ID..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+
+        <select
+          value={statusFilter}
+          onChange={(event) =>
+            setStatusFilter(event.target.value as StatusFilter)
+          }
+        >
+          <option value="all">Все статусы</option>
+          <option value="open">Открытые</option>
+          <option value="in_progress">В работе</option>
+          <option value="resolved">Решённые</option>
+        </select>
+      </div>
+
+      <div className="incidents-table-wrap">
+        <table className="incidents-table">
           <thead>
             <tr>
-              <th>№</th>
-              <th>Проблема</th>
+              <th>ID</th>
+              <th>Инцидент</th>
               <th>Категория</th>
               <th>Район</th>
-              <th className="num">Обращений</th>
+              <th>Обращения</th>
               <th>Срочность</th>
               <th>Статус</th>
-              <th>Последнее</th>
+              <th>Последнее обращение</th>
+              <th>Действие</th>
             </tr>
           </thead>
+
           <tbody>
-            {clusters.length === 0 && (
+            {filteredClusters.map((cluster) => (
+              <tr key={cluster.id}>
+                <td>#{cluster.id}</td>
+                <td className="incident-title-cell">{cluster.title}</td>
+                <td>{cluster.categoryLabel}</td>
+                <td>{cluster.district?.name ?? "Не определён"}</td>
+                <td>{cluster.count}</td>
+                <td>{cluster.urgencyLabel}</td>
+
+                <td>
+                  <select
+                    className="incident-status-select"
+                    value={cluster.status}
+                    disabled={updatingId === cluster.id}
+                    onChange={(event) =>
+                      changeStatus(cluster, event.target.value as ClusterStatus)
+                    }
+                    aria-label={`Статус инцидента ${cluster.id}`}
+                  >
+                    <option value="open">{STATUS_RU.open}</option>
+                    <option value="in_progress">{STATUS_RU.in_progress}</option>
+                    <option value="resolved">{STATUS_RU.resolved}</option>
+                  </select>
+                </td>
+
+                <td>{ago(cluster.lastAt)}</td>
+
+                <td>
+                  <button
+                    type="button"
+                    className="incident-details-button"
+                    onClick={() => openDetails(cluster)}
+                  >
+                    Подробнее
+                  </button>
+                </td>
+              </tr>
+            ))}
+
+            {filteredClusters.length === 0 && (
               <tr>
-                <td colSpan={8} className="empty">
-                  Инцидентов за выбранный период нет.
+                <td colSpan={9} className="incidents-empty">
+                  Инциденты не найдены
                 </td>
               </tr>
             )}
-            {clusters.map((k) => (
-              <tr key={k.id} className={k.status === 'resolved' ? 'resolved' : ''}>
-                <td className="mono">{k.id}</td>
-                <td className="title">{k.title}</td>
-                <td>
-                  <CategoryChip category={k.category} />
-                </td>
-                <td>{k.district ? k.district.name : 'не определён'}</td>
-                <td className="num">{k.count}</td>
-                <td>
-                  <span className="urg" data-l={k.urgency}>
-                    {k.urgencyLabel}
-                  </span>
-                </td>
-                <td>
-                  <select
-                    aria-label={`Статус инцидента ${k.id}`}
-                    value={k.status}
-                    disabled={busyId === k.id}
-                    onChange={(e) => void changeStatus(k.id, e.target.value as ClusterStatus)}
-                  >
-                    {(Object.keys(STATUS_RU) as ClusterStatus[]).map((s) => (
-                      <option key={s} value={s}>
-                        {STATUS_RU[s]}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td className="small muted">{ago(k.lastAt)}</td>
-              </tr>
-            ))}
           </tbody>
         </table>
       </div>
+
+      {selected && (
+        <div
+          className="incident-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setSelected(null);
+            }
+          }}
+        >
+          <section
+            className="incident-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="incident-modal-title"
+          >
+            <div className="incident-modal-header">
+              <div>
+                <span className="incident-modal-eyebrow">
+                  Инцидент #{selected.id}
+                </span>
+                <h2 id="incident-modal-title">{selected.title}</h2>
+              </div>
+
+              <button
+                type="button"
+                className="incident-modal-close"
+                onClick={() => setSelected(null)}
+                aria-label="Закрыть"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="incident-details-grid">
+              <div>
+                <span>Категория</span>
+                <strong>{selected.categoryLabel}</strong>
+              </div>
+
+              <div>
+                <span>Район</span>
+                <strong>{selected.district?.name ?? "Не определён"}</strong>
+              </div>
+
+              <div>
+                <span>Количество обращений</span>
+                <strong>{selected.count}</strong>
+              </div>
+
+              <div>
+                <span>Срочность</span>
+                <strong>{selected.urgencyLabel}</strong>
+              </div>
+
+              <div>
+                <span>Статус</span>
+                <strong>{STATUS_RU[selected.status]}</strong>
+              </div>
+
+              <div>
+                <span>Последнее обращение</span>
+                <strong>{ago(selected.lastAt)}</strong>
+              </div>
+            </div>
+
+            <div className="incident-complaints-heading">
+              <h3>Обращения жителей</h3>
+              <span>{complaints.length}</span>
+            </div>
+
+            {loadingDetails && (
+              <p className="incident-details-message">Загружаем обращения...</p>
+            )}
+
+            {detailsError && (
+              <p className="incident-details-error">{detailsError}</p>
+            )}
+
+            {!loadingDetails && !detailsError && complaints.length === 0 && (
+              <p className="incident-details-message">
+                Обращения для этого инцидента не найдены.
+              </p>
+            )}
+
+            {!loadingDetails && complaints.length > 0 && (
+              <div className="incident-complaints-list">
+                {complaints.map((complaint) => (
+                  <article
+                    className="incident-complaint-card"
+                    key={complaint.id}
+                  >
+                    <div className="incident-complaint-top">
+                      <strong>Обращение #{complaint.id}</strong>
+                      <span>{ago(complaint.createdAt)}</span>
+                    </div>
+
+                    <p className="incident-complaint-text">{complaint.text}</p>
+
+                    <div className="incident-complaint-meta">
+                      <span>Категория: {complaint.categoryLabel}</span>
+                      <span>Адрес: {complaint.address ?? "Не указан"}</span>
+                      <span>
+                        Район: {complaint.district?.name ?? "Не определён"}
+                      </span>
+                      <span>Срочность: {complaint.urgencyLabel}</span>
+                    </div>
+
+                    {complaint.urgencyReasons.length > 0 && (
+                      <div className="incident-ai-reasons">
+                        <strong>Почему AI определил такую срочность:</strong>
+                        <ul>
+                          {complaint.urgencyReasons.map((reason, index) => (
+                            <li key={index}>{reason}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </section>
   );
 }
