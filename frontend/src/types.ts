@@ -107,6 +107,7 @@ export interface MapPoint {
   district: string | null;
   urgency: number;
   clusterId: number;
+  approx?: boolean;
 }
 
 export interface MapData {

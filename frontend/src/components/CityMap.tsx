@@ -72,7 +72,7 @@ export function CityMap({ bounds, districts, map, alerts, active }: Props) {
 
   const alerted = new Set(alerts.map((alert) => alert.district.id));
 
-  // Показываем только реальные координаты, полученные геокодером.
+  // Точки по адресу и примерные точки по району (у всех есть координаты).
   const exactPoints = map.points.filter(
     (point) =>
       point.lat !== null &&
@@ -81,14 +81,16 @@ export function CityMap({ bounds, districts, map, alerts, active }: Props) {
       Number.isFinite(point.lng),
   );
 
+  const approxCount = exactPoints.filter((point) => point.approx).length;
+
   return (
     <div className={`city-map-shell ${expanded ? "city-map-expanded" : ""}`}>
       <div className="city-map-toolbar">
         <div>
           <div className="city-map-title">Карта обращений</div>
           <div className="city-map-subtitle">
-            {exactPoints.length} точных местоположений
-            {map.unlocated > 0 ? ` · Без координат: ${map.unlocated}` : ""}
+            {exactPoints.length - approxCount} по адресу
+            {approxCount > 0 ? ` · по району: ${approxCount}` : ""}
             {active ? ` · ${CAT_RU[active]}` : " · Все категории"}
           </div>
         </div>
@@ -118,8 +120,14 @@ export function CityMap({ bounds, districts, map, alerts, active }: Props) {
           <MapResizer expanded={expanded} />
 
           <TileLayer
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors"
+            maxNativeZoom={16}
+            maxZoom={19}
+          />
+          <TileLayer
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+            maxNativeZoom={16}
             maxZoom={19}
           />
 
@@ -145,7 +153,7 @@ export function CityMap({ bounds, districts, map, alerts, active }: Props) {
             );
           })}
 
-          {/* Точки обращений — только по настоящим координатам. */}
+          {/* Точки обращений: по адресу или примерно по району. */}
           {exactPoints.map((point) => {
             const center: LatLng = [point.lat!, point.lng!];
             const dim = active !== null && point.category !== active;
@@ -157,10 +165,10 @@ export function CityMap({ bounds, districts, map, alerts, active }: Props) {
                 center={center}
                 radius={dim ? 5 : 7}
                 pathOptions={{
-                  color: "#ffffff",
+                  color: point.approx ? pointColor : "#ffffff",
                   weight: 2,
-                  fillColor: pointColor,
-                  fillOpacity: dim ? 0.2 : 0.95,
+                  fillColor: point.approx ? "#ffffff" : pointColor,
+                  fillOpacity: dim ? 0.2 : point.approx ? 0.85 : 0.95,
                   opacity: dim ? 0.35 : 1,
                 }}
               >
@@ -175,6 +183,10 @@ export function CityMap({ bounds, districts, map, alerts, active }: Props) {
                     <div className="map-popup-address">
                       {point.address || "Адрес не указан"}
                     </div>
+
+                    {point.approx && (
+                      <div>Примерное место: точный адрес не определён.</div>
+                    )}
 
                     <div>Инцидент №{point.clusterId}</div>
                     <div>Срочность: {point.urgency}/100</div>

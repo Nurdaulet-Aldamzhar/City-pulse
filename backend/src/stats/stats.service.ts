@@ -39,6 +39,7 @@ export interface MapPoint {
   district: string | null;
   urgency: number;
   clusterId: number;
+  approx: boolean;
 }
 
 export interface MapDto {
@@ -143,17 +144,18 @@ export class StatsService {
     };
   }
 
-  /** Возвращает на карту только обращения с реальными координатами. */
+  /** Возвращает на карту все обращения: точные по адресу, остальные по району. */
   mapPoints(params: { hours?: string }, now = Date.now()): MapDto {
     const hours = clampHours(params.hours);
     const since = now - hours * HOUR;
+    const [[south, west], [north, east]] = this.config.mapBounds;
 
     const rows = this.db.all<{
       id: number;
       x: number | null;
       y: number | null;
-      lat: number;
-      lng: number;
+      lat: number | null;
+      lng: number | null;
       address: string | null;
       category: CategoryId;
       district_id: string | null;
@@ -162,38 +164,52 @@ export class StatsService {
     }>(
       `SELECT id, x, y, lat, lng, address, category, district_id, urgency, cluster_id
        FROM complaints
-       WHERE lat IS NOT NULL AND lng IS NOT NULL
-         AND created_at >= ? AND created_at <= ?
+       WHERE created_at >= ? AND created_at <= ?
        ORDER BY id
        LIMIT 5000`,
       since,
       now,
     );
 
-    const unlocated = this.db.get<{ n: number }>(
-      `SELECT COUNT(*) AS n
-       FROM complaints
-       WHERE (lat IS NULL OR lng IS NULL)
-         AND created_at >= ? AND created_at <= ?`,
-      since,
-      now,
-    )!.n;
+    let approximate = 0;
 
-    return {
-      hours,
-      unlocated,
-      points: rows.map((row) => ({
+    const points = rows.map((row) => {
+      let lat = row.lat;
+      let lng = row.lng;
+      let approx = false;
+
+      if (lat === null || lng === null) {
+        approx = true;
+        approximate += 1;
+
+        if (row.x !== null && row.y !== null) {
+          // Точка внутри своего района (схема 600x420 -> координаты карты).
+          lat = north - (row.y / 420) * (north - south);
+          lng = west + (row.x / 600) * (east - west);
+        } else {
+          // Район не определён: ставим рядом с центром города.
+          const dx = ((row.id * 37) % 100) / 100 - 0.5;
+          const dy = ((row.id * 61) % 100) / 100 - 0.5;
+          lat = (south + north) / 2 + dy * (north - south) * 0.3;
+          lng = (west + east) / 2 + dx * (east - west) * 0.3;
+        }
+      }
+
+      return {
         id: row.id,
         x: row.x,
         y: row.y,
-        lat: row.lat,
-        lng: row.lng,
+        lat,
+        lng,
         address: row.address,
         category: row.category,
         district: row.district_id,
         urgency: row.urgency,
         clusterId: row.cluster_id,
-      })),
-    };
+        approx,
+      };
+    });
+
+    return { hours, unlocated: approximate, points };
   }
 }

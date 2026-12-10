@@ -6,7 +6,7 @@ import { CategoryList } from "../components/CategoryList";
 import { CityMap } from "../components/CityMap";
 import { Feed } from "../components/Feed";
 import { IncidentsTable } from "../components/IncidentsTable";
-import { PERIODS, fmt } from "../format";
+import { CAT_RU, PERIODS, fmt } from "../format";
 import { useAdminData } from "../hooks/useAdminData";
 import type { Alert, AppConfig, CategoryId } from "../types";
 
@@ -298,83 +298,46 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
               {category && (
                 <div className="admin-filter-notice">
                   <span>
-                    Активный фильтр: <strong>{category}</strong>
+                    Активный фильтр: <strong>{CAT_RU[category]}</strong>
                   </span>
-                  <button type="button" onClick={() => setCategory(null)}>
+                  <button
+                    type="button"
+                    className="admin-clear-filter"
+                    onClick={() => setCategory(null)}
+                  >
                     Сбросить фильтр ×
                   </button>
                 </div>
               )}
 
-              <div className="panel admin-data-grid">
-                <section
-                  className="card admin-map-card"
-                  id="map"
-                  aria-labelledby="map-title"
-                >
-                  <div className="card-head">
-                    <div>
-                      <h2 id="map-title">Карта города</h2>
-                      <p className="admin-card-description">
-                        География обращений и проблемных зон
-                      </p>
-                    </div>
-                    <span className="admin-map-counter">
-                      {data.map.points.length} точек
-                    </span>
-                  </div>
+              <div className="admin-data-grid" id="map">
+                {config && (
+                  <CityMap
+                    bounds={config.map.bounds}
+                    districts={config.districts}
+                    map={data.map}
+                    alerts={data.alerts}
+                    active={category}
+                  />
+                )}
 
-                  {config && (
-                    <CityMap
-                      bounds={config.map.bounds}
-                      districts={config.districts}
-                      map={data.map}
-                      alerts={data.alerts}
-                      active={category}
-                    />
-                  )}
-
-                  <p className="foot-note">
-                    Точки с адресом стоят на настоящих улицах, остальные
-                    размещены внутри района на схеме.
-                    {data.map.unlocated
-                      ? ` Без определённого района: ${data.map.unlocated}.`
-                      : ""}
-                  </p>
-                </section>
-
-                <section
-                  className="card admin-category-card"
-                  id="categories"
-                  aria-labelledby="cat-title"
-                >
-                  <div className="card-head">
-                    <div>
-                      <h2 id="cat-title">Категории обращений</h2>
-                      <p className="admin-card-description">
-                        Распределение проблем по направлениям
-                      </p>
-                    </div>
-                  </div>
-
+                <div className="admin-category-col" id="categories">
                   <CategoryList
                     byCategory={data.stats.byCategory}
                     total={data.stats.total}
                     active={category}
                     onSelect={setCategory}
                   />
-
-                  {category && (
-                    <button
-                      type="button"
-                      className="admin-clear-filter"
-                      onClick={() => setCategory(null)}
-                    >
-                      Показать все категории
-                    </button>
-                  )}
-                </section>
+                </div>
               </div>
+
+              <p className="foot-note">
+                Точки с адресом стоят на настоящих улицах, остальные размещены
+                внутри района на схеме.
+                {data.map.unlocated
+                  ? ` Без определённого района: ${data.map.unlocated}.`
+                  : ""}
+              </p>
 
               <section className="admin-section" id="incidents">
                 <div className="admin-section-heading">
