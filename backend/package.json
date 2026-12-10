@@ -11,6 +11,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node --disable-warning=ExperimentalWarning dist/main",
     "seed": "ts-node src/seed.command.ts",
+        "eval": "ts-node src/nlp/evaluate.ts",
     "test": "jest --runInBand",
     "test:watch": "jest --watch"
   },

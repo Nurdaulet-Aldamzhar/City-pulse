@@ -22,24 +22,33 @@ function normalizeHouseNumber(value: string): string {
   return value.toLowerCase().replace(/[\s.]/g, "");
 }
 
+const HOUSE_WITH_WORD =
+  /(?:дом|д\.?|№)\s*(\d+[а-яa-z]?)(?:\s*[/\-]\s*(\d+[а-яa-z]?))?/i;
+const HOUSE_AT_END =
+  /(?:^|[,\s])(\d+[а-яa-z]?)(?:\s*[/\-]\s*(\d+[а-яa-z]?))?\s*$/i;
+
 /** Извлекает номер дома из адреса: "ул. Абая, дом 25" или "ул. Абая 25". */
 function getRequestedHouseNumber(address: string): string | null {
-  const match =
-    address.match(
-      /(?:дом|д\.?|№)\s*(\d+[а-яa-z]?)(?:\s*[/\-]\s*(\d+[а-яa-z]?))?/i,
-    ) ??
-    address.match(
-      /(?:^|[,\s])(\d+[а-яa-z]?)(?:\s*[/\-]\s*(\d+[а-яa-z]?))?\s*$/i,
-    );
+  const match = address.match(HOUSE_WITH_WORD) ?? address.match(HOUSE_AT_END);
 
   if (!match) return null;
 
   return normalizeHouseNumber(match[2] ? `${match[1]}/${match[2]}` : match[1]);
 }
 
+/** Название улицы без номера дома и слов «ул.», «улица», «проспект». */
+function getStreetName(address: string): string {
+  return address
+    .replace(HOUSE_WITH_WORD, " ")
+    .replace(HOUSE_AT_END, " ")
+    .replace(/(^|[\s,])(ул|улица|пр|пр-т|проспект|переулок|пер)\.?(?=[\s,]|$)/gi, " ")
+    .replace(/[,\s]+/g, " ")
+    .trim();
+}
+
 /**
  * Определяет координаты адреса через Nominatim.
- * Для адресов с номером дома принимает только результат с совпадающим домом.
+ * Сначала ищет точный дом, если дома нет в OpenStreetMap, ставит точку на улицу.
  */
 @Injectable()
 export class GeocoderService {
@@ -85,62 +94,93 @@ export class GeocoderService {
     return run;
   }
 
-  private async fetchPoint(key: string): Promise<GeoPoint | null> {
+  private async search(
+    params: Record<string, string>,
+  ): Promise<NominatimResult[]> {
     const [[south, west], [north, east]] = this.config.mapBounds;
 
     const url = new URL("https://nominatim.openstreetmap.org/search");
 
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("addressdetails", "1");
-    url.searchParams.set("limit", "5");
-    url.searchParams.set("q", `${key}, ${this.city}, Kazakhstan`);
+    url.searchParams.set("limit", "10");
     url.searchParams.set("viewbox", `${west},${north},${east},${south}`);
     url.searchParams.set("bounded", "1");
     url.searchParams.set("countrycodes", "kz");
 
+    for (const [name, value] of Object.entries(params)) {
+      url.searchParams.set(name, value);
+    }
+
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "CityPulseAI-student-project/1.0",
+        "Accept-Language": "ru",
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!response.ok) {
+      this.log.warn(`Nominatim ответил кодом ${response.status}`);
+      return [];
+    }
+
+    return (await response.json()) as NominatimResult[];
+  }
+
+  private async fetchPoint(key: string): Promise<GeoPoint | null> {
     try {
-      const response = await fetch(url, {
-        headers: {
-          "User-Agent": "CityPulseAI-student-project/1.0",
-          "Accept-Language": "ru",
-        },
-        signal: AbortSignal.timeout(8000),
-      });
+      const house = getRequestedHouseNumber(key);
+      const street = getStreetName(key);
 
-      if (!response.ok) {
-        this.log.warn(
-          `Nominatim ответил кодом ${response.status} для «${key}»`,
-        );
-        return null;
-      }
-
-      const results = (await response.json()) as NominatimResult[];
-
-      if (!results.length) {
-        this.log.warn(`Адрес не найден: «${key}»`);
-        return null;
-      }
-
-      const requestedHouse = getRequestedHouseNumber(key);
-
-      let selected: NominatimResult | undefined;
-
-      if (requestedHouse) {
-        selected = results.find((item) => {
-          const foundHouse = item.address?.house_number;
-          return (
-            foundHouse && normalizeHouseNumber(foundHouse) === requestedHouse
-          );
+      const findHouse = (items: NominatimResult[]) =>
+        items.find((item) => {
+          const found = item.address?.house_number;
+          return found && normalizeHouseNumber(found) === house;
         });
 
-        if (!selected) {
+      // 1. Обычный запрос.
+      let results = await this.search({
+        q: `${key}, ${this.city}, Kazakhstan`,
+      });
+
+      let selected: NominatimResult | undefined = house
+        ? findHouse(results)
+        : results[0];
+
+      // 2. Структурный запрос: «87 Пушкина» + город.
+      if (!selected && house && street) {
+        await sleep(1100);
+
+        const structured = await this.search({
+          street: `${house} ${street}`,
+          city: this.city,
+          country: "Kazakhstan",
+        });
+
+        selected = findHouse(structured);
+
+        if (!results.length) results = structured;
+      }
+
+      // 3. Дома нет в OpenStreetMap: ставим точку на нужную улицу.
+      if (!selected && house && street) {
+        const stem = street.toLowerCase().slice(0, Math.max(4, street.length - 2));
+
+        selected = results.find((item) =>
+          item.address?.road?.toLowerCase().includes(stem),
+        );
+
+        if (selected) {
           this.log.warn(
-            `Не найдено точное совпадение номера дома для адреса «${key}»`,
+            `Дом ${house} не найден в OSM, точка поставлена на улицу «${street}»`,
           );
-          return null;
         }
-      } else {
-        selected = results[0];
+      }
+
+      if (!selected) {
+        this.log.warn(`Адрес не найден: «${key}»`);
+        return null;
       }
 
       const lat = Number(selected.lat);

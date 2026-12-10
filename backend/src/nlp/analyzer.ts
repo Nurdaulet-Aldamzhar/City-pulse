@@ -15,7 +15,7 @@ export function normalize(s: unknown): string {
   return String(s ?? '')
     .toLowerCase()
     .replace(/ё/g, 'е')
-    .replace(/[^a-zа-я0-9]+/g, ' ')
+        .replace(/[^a-zа-яәғқңөұүһі0-9]+/g, ' ')
     .trim();
 }
 
