@@ -140,6 +140,14 @@ export class DatabaseService implements OnModuleDestroy {
       );
     }
 
+    if (!existing.has("geo_source")) {
+      this.db.exec("ALTER TABLE complaints ADD COLUMN geo_source TEXT");
+    }
+
+    if (!existing.has("ai_insight")) {
+      this.db.exec("ALTER TABLE complaints ADD COLUMN ai_insight TEXT");
+    }
+
     if (!existing.has("status")) {
       this.db.exec(
         "ALTER TABLE complaints ADD COLUMN status TEXT NOT NULL DEFAULT 'submitted'",

@@ -144,7 +144,7 @@ export class StatsService {
     };
   }
 
-  /** Возвращает на карту все обращения: точные по адресу, остальные по району. */
+    /** Возвращает на карту все обращения: точные по адресу, остальные по району. */
   mapPoints(params: { hours?: string }, now = Date.now()): MapDto {
     const hours = clampHours(params.hours);
     const since = now - hours * HOUR;
@@ -156,13 +156,14 @@ export class StatsService {
       y: number | null;
       lat: number | null;
       lng: number | null;
+      geo_source: string | null;
       address: string | null;
       category: CategoryId;
       district_id: string | null;
       urgency: number;
       cluster_id: number;
     }>(
-      `SELECT id, x, y, lat, lng, address, category, district_id, urgency, cluster_id
+      `SELECT id, x, y, lat, lng, geo_source, address, category, district_id, urgency, cluster_id
        FROM complaints
        WHERE created_at >= ? AND created_at <= ?
        ORDER BY id
@@ -193,6 +194,10 @@ export class StatsService {
           lat = (south + north) / 2 + dy * (north - south) * 0.3;
           lng = (west + east) / 2 + dx * (east - west) * 0.3;
         }
+      } else if (row.geo_source === "ai") {
+        // Координаты предложил Gemini: показываем как приблизительные.
+        approx = true;
+        approximate += 1;
       }
 
       return {
@@ -210,6 +215,6 @@ export class StatsService {
       };
     });
 
-    return { hours, unlocated: approximate, points };
+        return { hours, unlocated: approximate, points };
   }
 }

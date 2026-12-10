@@ -120,11 +120,15 @@ export class ComplaintsController {
 
     this.events.emit("complaint", payload);
 
-    void this.complaints.locate(result.id, dto.address).then((found) => {
-      if (found) {
-        this.events.emit("complaint", payload);
-      }
-    });
+    // Gemini, оценка опасности по фото и поиск координат идут в фоне:
+    // ответ жителю их не ждёт.
+    void this.complaints
+      .enrichAfterCreate(result.id, dto.text, dto.address, files ?? [])
+      .then((changed) => {
+        if (changed) {
+          this.events.emit("complaint", payload);
+        }
+      });
 
     if (userId) {
       return {

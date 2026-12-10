@@ -5,6 +5,7 @@ import { HashRouter, Route, Routes } from "react-router-dom";
 import { api } from "./api";
 import { Header } from "./components/Header";
 import { AdminPage } from "./pages/AdminPage";
+import { AdminComplaintPhotosPage } from "./pages/AdminComplaintPhotosPage";
 import { ResidentPage } from "./pages/ResidentPage";
 import { ReportPage } from "./pages/ReportPage";
 import { PublicMapPage } from "./pages/PublicMapPage";
@@ -92,6 +93,11 @@ export function App() {
           <Route path="/map" element={<PublicMapPage />} />
 
           <Route path="/admin" element={<AdminPage config={config} />} />
+
+          <Route
+            path="/admin/photos"
+            element={<AdminComplaintPhotosPage />}
+          />
 
           <Route path="/login" element={<AuthPage onAuth={handleAuth} />} />
 

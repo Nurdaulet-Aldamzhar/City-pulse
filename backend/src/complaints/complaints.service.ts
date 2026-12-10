@@ -13,6 +13,7 @@ import {
   isCategory,
 } from "../common/categories";
 import {
+  AiInsight,
   Analysis,
   ComplaintDto,
   ComplaintRow,
@@ -21,8 +22,9 @@ import {
 import { HOUR, clampHours, clampInt, placeInPolygon } from "../common/util";
 import { AppConfigService } from "../core/app-config.service";
 import { DatabaseService } from "../core/database.service";
-import { GeocoderService } from "../core/geocoder.service";
+import { GeoPoint, GeocoderService } from "../core/geocoder.service";
 import { similarity } from "../nlp/analyzer";
+import { GeminiImage, GeminiService } from "../nlp/gemini.service";
 import { NlpService } from "../nlp/nlp.service";
 
 const MATCH_WINDOW_MS = 72 * HOUR;
@@ -67,6 +69,7 @@ export class ComplaintsService implements OnModuleInit {
     private readonly config: AppConfigService,
     private readonly nlp: NlpService,
     private readonly geocoder: GeocoderService,
+    private readonly gemini: GeminiService,
   ) {}
 
   onModuleInit(): void {
@@ -313,6 +316,152 @@ export class ComplaintsService implements OnModuleInit {
     });
   }
 
+  /**
+   * Всё, что делается с обращением после сохранения:
+   * разбор Gemini (текст и фото), оценка опасности и определение координат.
+   * Не бросает ошибок. Возвращает true, если что-то изменилось.
+   */
+  async enrichAfterCreate(
+    id: number,
+    text: string,
+    address: string | undefined,
+    images: GeminiImage[],
+  ): Promise<boolean> {
+    const userAddress = (address ?? "").trim();
+    const city = process.env.GEOCODE_CITY || "Петропавловск";
+
+    // Gemini и поиск по адресу жителя идут одновременно.
+    const [insight, userPoint] = await Promise.all([
+      this.gemini
+        .analyze(text, userAddress, images, {
+          city,
+          bounds: this.config.mapBounds,
+        })
+        .catch(() => null),
+      userAddress
+        ? this.geocoder.find(userAddress).catch(() => null)
+        : Promise.resolve<GeoPoint | null>(null),
+    ]);
+
+    let changed = false;
+
+    if (insight) {
+      this.db.run(
+        "UPDATE complaints SET ai_insight = ? WHERE id = ?",
+        JSON.stringify(insight),
+        id,
+      );
+      this.applyAiSeverity(id, insight, images.length > 0);
+      changed = true;
+    }
+
+    const aiAddress = insight?.address.trim() ?? "";
+    let point: GeoPoint | null = userPoint;
+    let source = "osm";
+
+    // 1. Адрес не нашёлся: пробуем адрес, который исправил или нашёл Gemini.
+    if (
+      !point &&
+      aiAddress &&
+      aiAddress.toLowerCase() !== userAddress.toLowerCase()
+    ) {
+      point = await this.geocoder.find(aiAddress).catch(() => null);
+    }
+
+    // 2. Совсем не нашли: берём координаты от Gemini как приблизительные.
+    if (!point && insight && insight.lat !== null && insight.lng !== null) {
+      point = { lat: insight.lat, lng: insight.lng };
+      source = "ai";
+    }
+
+    if (point) {
+      this.db.run(
+        "UPDATE complaints SET lat = ?, lng = ?, geo_source = ? WHERE id = ?",
+        point.lat,
+        point.lng,
+        source,
+        id,
+      );
+      changed = true;
+    }
+
+    // Адрес из текста сохраняем, только если житель оставил поле пустым.
+    if (!userAddress && aiAddress) {
+      this.db.run(
+        "UPDATE complaints SET address = ? WHERE id = ? AND (address IS NULL OR address = '')",
+        aiAddress,
+        id,
+      );
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  /**
+   * Повышает срочность по оценке Gemini. Только вверх, только когда есть фото
+   * и оно подтверждает текст, и причина записывается в urgencyReasons.
+   */
+  private applyAiSeverity(
+    id: number,
+    insight: AiInsight,
+    hasPhotos: boolean,
+  ): void {
+    if (!hasPhotos || insight.photoMatchesText === false) {
+      return;
+    }
+
+    const row = this.db.get<{
+      urgency: number;
+      cluster_id: number;
+      urgency_reasons: string;
+    }>(
+      "SELECT urgency, cluster_id, urgency_reasons FROM complaints WHERE id = ?",
+      id,
+    );
+
+    if (!row || insight.severity <= row.urgency) {
+      return;
+    }
+
+    let reasons: string[] = [];
+
+    try {
+      reasons = JSON.parse(row.urgency_reasons || "[]") as string[];
+    } catch {
+      reasons = [];
+    }
+
+    reasons.push(
+      `ИИ по фото: ${insight.severityReason || "повышенная опасность"}`,
+    );
+
+    this.db.run(
+      "UPDATE complaints SET urgency = ?, urgency_reasons = ? WHERE id = ?",
+      insight.severity,
+      JSON.stringify(reasons),
+      id,
+    );
+
+    this.db.run(
+      "UPDATE clusters SET urgency = MAX(urgency, ?) WHERE id = ?",
+      insight.severity,
+      row.cluster_id,
+    );
+  }
+
+  private parseInsight(raw: string | null | undefined): AiInsight | null {
+    if (!raw) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(raw) as AiInsight;
+    } catch {
+      return null;
+    }
+  }
+
   async locate(id: number, address?: string): Promise<boolean> {
     if (!address?.trim()) {
       return false;
@@ -462,7 +611,10 @@ export class ComplaintsService implements OnModuleInit {
       offset,
     );
 
-    return rows.map((row) => this.toDto(row));
+    return rows.map((row) => ({
+      ...this.toDto(row),
+      ai: this.parseInsight(row.ai_insight),
+    }));
   }
 
   /** История обращений конкретного жителя. */

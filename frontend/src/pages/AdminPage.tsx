@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { tokenStore } from "../api";
 import { AlertCard } from "../components/AlertCard";
 import { AuthForm } from "../components/AuthForm";
@@ -135,6 +136,11 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
             <span className="admin-nav-icon">◷</span>
             Последние обращения
           </button>
+
+          <Link className="admin-nav-item" to="/admin/photos">
+            <span className="admin-nav-icon">▧</span>
+            Фотообращения и ИИ
+          </Link>
         </nav>
 
         <div className="admin-sidebar-bottom">

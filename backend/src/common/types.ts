@@ -58,6 +58,19 @@ export interface IngestResult {
   createdAt: number;
 }
 
+/** Разбор обращения моделью Gemini. Может отсутствовать. */
+export interface AiInsight {
+  summary: string;
+  photoDescription: string;
+  photoMatchesText: boolean | null;
+  severity: number;
+  severityReason: string;
+  advice: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+}
+
 export interface ComplaintDto {
   id: number;
   text: string;
@@ -71,6 +84,8 @@ export interface ComplaintDto {
   urgencyReasons: string[];
   clusterId: number;
   createdAt: number;
+  /** Заполняется только в админском списке. */
+  ai?: AiInsight | null;
 }
 
 export interface ClusterDto {
@@ -120,6 +135,7 @@ export interface ComplaintRow {
   x: number | null;
   y: number | null;
   created_at: number;
+  ai_insight?: string | null;
 }
 
 export interface ClusterRow {
