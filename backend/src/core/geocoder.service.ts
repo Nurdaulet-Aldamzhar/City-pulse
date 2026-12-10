@@ -16,6 +16,13 @@ interface NominatimResult {
   };
 }
 
+interface TwoGisItem {
+  type?: string;
+  address_name?: string;
+  full_name?: string;
+  point?: { lat: number; lon: number };
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function normalizeHouseNumber(value: string): string {
@@ -128,10 +135,84 @@ export class GeocoderService {
     return (await response.json()) as NominatimResult[];
   }
 
+  /** Поиск через 2ГИС Geocoder API. Работает, только если задан TWOGIS_API_KEY. */
+  private async searchTwoGis(
+    query: string,
+    house: string | null,
+  ): Promise<GeoPoint | null> {
+    const apiKey = process.env.TWOGIS_API_KEY;
+
+    if (!apiKey) return null;
+
+    const [[south, west], [north, east]] = this.config.mapBounds;
+
+    const url = new URL("https://catalog.api.2gis.com/3.0/items/geocode");
+
+    url.searchParams.set("q", `${this.city}, ${query}`);
+    url.searchParams.set("fields", "items.point,items.address");
+    url.searchParams.set("viewpoint1", `${west},${north}`);
+    url.searchParams.set("viewpoint2", `${east},${south}`);
+    url.searchParams.set("page_size", "10");
+    url.searchParams.set("locale", "ru_KZ");
+    url.searchParams.set("key", apiKey);
+
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+
+    if (!response.ok) {
+      this.log.warn(`2ГИС ответил кодом ${response.status}`);
+      return null;
+    }
+
+    const body = (await response.json()) as {
+      result?: { items?: TwoGisItem[] };
+    };
+
+    const items = (body.result?.items ?? []).filter(
+      (item) =>
+        Number.isFinite(item.point?.lat) && Number.isFinite(item.point?.lon),
+    );
+
+    // Если указан дом, берём только здание с таким же номером.
+    const selected = house
+      ? items.find(
+          (item) =>
+            item.type === "building" &&
+            getRequestedHouseNumber(item.address_name ?? "") === house,
+        )
+      : items[0];
+
+    if (!selected?.point) return null;
+
+    return { lat: selected.point.lat, lng: selected.point.lon };
+  }
+
   private async fetchPoint(key: string): Promise<GeoPoint | null> {
     try {
       const house = getRequestedHouseNumber(key);
       const street = getStreetName(key);
+
+      // 0. Сначала 2ГИС: у него по Казахстану точнее данные по домам.
+      const twoGisPoint = await this.searchTwoGis(key, house).catch(
+        (error: Error) => {
+          this.log.warn(`2ГИС не ответил: ${error.message}`);
+          return null;
+        },
+      );
+
+      if (twoGisPoint) {
+        this.db.run(
+          "INSERT OR REPLACE INTO geocode_cache (query, lat, lng) VALUES (?, ?, ?)",
+          key,
+          twoGisPoint.lat,
+          twoGisPoint.lng,
+        );
+
+        this.log.log(
+          `Адрес «${key}» (2ГИС) → ${twoGisPoint.lat}, ${twoGisPoint.lng}`,
+        );
+
+        return twoGisPoint;
+      }
 
       const findHouse = (items: NominatimResult[]) =>
         items.find((item) => {

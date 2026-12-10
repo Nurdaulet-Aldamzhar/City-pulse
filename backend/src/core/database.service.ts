@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS complaints (
 CREATE TABLE IF NOT EXISTS complaint_photos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   complaint_id INTEGER NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
-  file_name TEXT NOT NULL,
+  filename TEXT UNIQUE,
   original_name TEXT NOT NULL,
   mime_type TEXT NOT NULL,
   file_size INTEGER NOT NULL,

@@ -47,6 +47,9 @@ export class ComplaintPhotosService implements OnModuleInit {
     "complaints",
   );
 
+  /** В старых базах есть колонка file_name NOT NULL: её тоже нужно заполнять. */
+  private hasLegacyFileName = false;
+
   constructor(private readonly db: DatabaseService) {}
 
   async onModuleInit(): Promise<void> {
@@ -85,6 +88,7 @@ export class ComplaintPhotosService implements OnModuleInit {
     );
 
     const existing = new Set(columns.map((column) => column.name));
+    this.hasLegacyFileName = existing.has("file_name");
 
     const migrations: Array<{
       name: string;
@@ -214,18 +218,32 @@ export class ComplaintPhotosService implements OnModuleInit {
 
         await writeFile(filepath, file.buffer, { flag: "wx" });
 
-        const result = this.db.run(
-          `INSERT INTO complaint_photos
-            (complaint_id, filename, original_name,
-             mime_type, file_size, created_at)
-           VALUES (?, ?, ?, ?, ?, ?)`,
-          complaintId,
-          filename,
-          originalName,
-          file.mimetype,
-          file.buffer.length,
-          Date.now(),
-        );
+        const result = this.hasLegacyFileName
+          ? this.db.run(
+              `INSERT INTO complaint_photos
+                (complaint_id, file_name, filename, original_name,
+                 mime_type, file_size, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)`,
+              complaintId,
+              filename,
+              filename,
+              originalName,
+              file.mimetype,
+              file.buffer.length,
+              Date.now(),
+            )
+          : this.db.run(
+              `INSERT INTO complaint_photos
+                (complaint_id, filename, original_name,
+                 mime_type, file_size, created_at)
+               VALUES (?, ?, ?, ?, ?, ?)`,
+              complaintId,
+              filename,
+              originalName,
+              file.mimetype,
+              file.buffer.length,
+              Date.now(),
+            );
 
         savedFiles.push({
           filename,

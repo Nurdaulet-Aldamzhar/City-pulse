@@ -319,3 +319,74 @@
     flex-direction: column;
   }
 }
+.admin-photos-page__ai {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid #d6e8e7;
+  border-radius: 14px;
+  background: #f1faf9;
+}
+
+.admin-photos-page__ai-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-photos-page__ai-header strong {
+  color: #099c94;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.admin-photos-page__ai-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e3f4e9;
+  color: #2a7a4b;
+}
+
+.admin-photos-page__ai-badge.is-level-2 {
+  background: #fdf0d8;
+  color: #9a6411;
+}
+
+.admin-photos-page__ai-badge.is-level-3 {
+  background: #fde3e0;
+  color: #b4372e;
+}
+
+.admin-photos-page__ai-summary {
+  margin: 12px 0 0;
+  color: #19364f;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.admin-photos-page__ai-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+
+.admin-photos-page__ai-list dt {
+  color: #8495a4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.admin-photos-page__ai-list dd {
+  margin: 3px 0 0;
+  color: #2b465e;
+  font-size: 13px;
+  line-height: 1.55;
+}
