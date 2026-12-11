@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AiBrief } from "../components/AiBrief";
 import { Link } from "react-router-dom";
 import { tokenStore } from "../api";
 import { AlertCard } from "../components/AlertCard";
@@ -283,6 +284,11 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
                   <span className="admin-ai-badge">✧ AI ANALYTICS</span>
                 </div>
 
+                <AiBrief
+                  url={`/api/ai/digest?hours=${hours}`}
+                  field="digest"
+                  label="Отчёт за период"
+                />
                 <div className="alerts">
                   {data.alerts.length === 0 && (
                     <p className="alert-ok">

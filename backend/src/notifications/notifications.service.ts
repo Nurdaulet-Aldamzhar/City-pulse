@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   OnModuleInit,
@@ -149,5 +150,37 @@ export class NotificationsService implements OnModuleInit {
     );
 
     return { success: true, updated: result.changes };
+  }
+
+  /**
+   * Отправляет жителю ответ администрации в личный кабинет.
+   * Если обращение подано без аккаунта, отправить некому.
+   */
+  sendReplyToOwner(complaintId: number, message: string): { success: true } {
+    const complaint = this.db.get<{ id: number; user_id: number | null }>(
+      "SELECT id, user_id FROM complaints WHERE id = ?",
+      complaintId,
+    );
+
+    if (!complaint) {
+      throw new NotFoundException("Обращение не найдено.");
+    }
+
+    if (complaint.user_id === null) {
+      throw new BadRequestException(
+        "Обращение подано без аккаунта: отправить ответ некому.",
+      );
+    }
+
+    this.db.run(
+      `INSERT INTO notifications (user_id, complaint_id, message, is_read, created_at)
+       VALUES (?, ?, ?, 0, ?)`,
+      complaint.user_id,
+      complaint.id,
+      `Ответ администрации по обращению №${complaint.id}: ${message}`,
+      Date.now(),
+    );
+
+    return { success: true };
   }
 }

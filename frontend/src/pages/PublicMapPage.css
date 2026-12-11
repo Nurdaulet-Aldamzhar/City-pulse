@@ -1,40 +1,51 @@
-.public-map-page { min-height: 100vh; padding: 48px max(24px, calc((100vw - 1320px) / 2)) 90px; background: #f5f8f8; color: #18343b; }
-.public-map-hero { display: flex; justify-content: space-between; align-items: center; gap: 40px; padding: 48px 54px; border-radius: 24px; background: linear-gradient(125deg,#102a32 0%,#17434a 60%,#0d7776 100%); color: #fff; overflow: hidden; position: relative; }
-.public-map-hero::after { content: ""; position: absolute; width: 420px; height: 420px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; right: 8%; top: -250px; box-shadow: 0 0 0 42px rgba(255,255,255,.025),0 0 0 84px rgba(255,255,255,.02); }
+.public-map-page { min-height: 100vh; padding: 24px max(24px, calc((100vw - 1320px) / 2)) 70px; background: #f5f8f8; color: #18343b; }
+
+/* Шапка страницы */
+.public-map-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 32px; border-radius: 18px; background: linear-gradient(125deg,#102a32 0%,#17434a 60%,#0d7776 100%); color: #fff; overflow: hidden; position: relative; }
 .public-map-hero-copy { position: relative; z-index: 1; max-width: 720px; }
-.public-map-eyebrow { color: #168e89; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.public-map-eyebrow { color: #168e89; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
 .public-map-hero .public-map-eyebrow { color: #8de0d4; }
-.public-map-hero h1 { margin: 17px 0 16px; font-size: clamp(34px,5vw,58px); line-height: 1.06; letter-spacing: -.055em; }
+.public-map-hero h1 { margin: 8px 0 0; font-size: clamp(24px,3vw,34px); line-height: 1.1; letter-spacing: -.045em; }
 .public-map-hero h1 span { color: #8de0d4; }
-.public-map-hero-copy > p { max-width: 620px; color: #c4d6d8; font-size: 15px; line-height: 1.8; }
-.public-map-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 28px; }
-.public-map-primary-button { display: inline-flex; align-items: center; gap: 16px; padding: 14px 19px; border-radius: 10px; background: #fff; color: #153a40; font-size: 13px; font-weight: 800; text-decoration: none; }
-.public-map-live-note { display: inline-flex; align-items: center; gap: 9px; color: #c4d6d8; font-size: 11px; }
-.public-map-live-note i { width: 7px; height: 7px; border-radius: 50%; background: #63d6a0; box-shadow: 0 0 0 4px rgba(99,214,160,.13); }
-.public-map-hero-stat { position: relative; z-index: 1; flex: 0 0 220px; padding: 25px; border: 1px solid rgba(255,255,255,.17); border-radius: 18px; background: rgba(255,255,255,.08); backdrop-filter: blur(10px); display: flex; flex-direction: column; }
-.public-map-stat-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(141,224,212,.15); color: #8de0d4; font-size: 24px; }
-.public-map-hero-stat strong { margin-top: 23px; font-size: 42px; line-height: 1; letter-spacing: -.04em; }
-.public-map-hero-stat > span:not(.public-map-stat-icon) { margin-top: 8px; font-size: 13px; font-weight: 700; }
-.public-map-hero-stat small { margin-top: 7px; color: #bdd1d3; font-size: 10px; }
-.public-map-workspace { margin-top: 36px; padding: 32px; border: 1px solid #e5ecec; border-radius: 20px; background: #fff; box-shadow: 0 14px 45px rgba(19,53,58,.045); }
-.public-map-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 23px; }
-.public-map-section-heading h2 { margin-top: 9px; font-size: 27px; letter-spacing: -.04em; }
-.public-map-section-heading p { margin-top: 8px; color: #788c90; font-size: 12px; }
-.public-map-period { display: flex; flex-direction: column; gap: 7px; color: #718589; font-size: 10px; font-weight: 700; }
-.public-map-period select { min-width: 145px; padding: 11px 13px; border: 1px solid #dce7e6; border-radius: 9px; background: #fff; color: #23434a; font: inherit; font-size: 12px; }
-.public-map-filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 17px; }
-.public-map-filter { display: inline-flex; align-items: center; gap: 8px; padding: 10px 13px; border: 1px solid #e4eceb; border-radius: 9px; background: #fff; color: #667d80; font-size: 11px; font-weight: 700; cursor: pointer; transition: .18s ease; }
+.public-map-hero-side { position: relative; z-index: 1; display: flex; align-items: center; gap: 28px; }
+.public-map-hero-count { display: flex; flex-direction: column; align-items: flex-end; }
+.public-map-hero-count strong { font-size: 34px; line-height: 1; letter-spacing: -.03em; }
+.public-map-hero-count span { margin-top: 4px; color: #c4d6d8; font-size: 13px; }
+.public-map-primary-button { display: inline-flex; align-items: center; gap: 16px; padding: 14px 19px; border-radius: 10px; background: #fff; color: #153a40; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+
+/* Рабочая область: панель фильтров и карта */
+.public-map-workspace { margin-top: 18px; padding: 18px; border: 1px solid #e5ecec; border-radius: 20px; background: #fff; box-shadow: 0 14px 45px rgba(19,53,58,.045); }
+.public-map-toolbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
+.public-map-period { display: flex; flex-direction: column; gap: 6px; color: #5a6f74; font-size: 12px; font-weight: 700; }
+.public-map-period select { min-width: 145px; padding: 11px 13px; border: 1px solid #dce7e6; border-radius: 9px; background: #fff; color: #23434a; font: inherit; font-size: 13px; }
+.public-map-filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.public-map-filter { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #e4eceb; border-radius: 9px; background: #fff; color: #5a6f74; font-size: 13px; font-weight: 700; cursor: pointer; transition: .18s ease; }
 .public-map-filter:hover { border-color: #8dc9c2; color: #087d80; }
 .public-map-filter.is-active { border-color: #0d9488; background: #eaf7f4; color: #087d80; }
+.public-map-workspace .city-map-canvas { height: calc(100vh - 290px); min-height: 460px; }
+
+/* Ошибка и загрузка */
 .public-map-error { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px; border: 1px solid #f1d3ce; border-radius: 11px; background: #fff7f5; color: #8b4038; }
-.public-map-error p { margin-top: 5px; font-size: 12px; }
+.public-map-error p { margin-top: 5px; font-size: 13px; }
 .public-map-error button { padding: 9px 12px; border: 0; border-radius: 8px; background: #8b4038; color: white; cursor: pointer; }
-.public-map-loading { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 340px; color: #74888b; font-size: 13px; }
+.public-map-loading { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 340px; color: #5a6f74; font-size: 14px; }
 .public-map-spinner { width: 22px; height: 22px; border: 2px solid #dcebe8; border-top-color: #0d9488; border-radius: 50%; animation: public-map-spin .8s linear infinite; }
 @keyframes public-map-spin { to { transform: rotate(360deg); } }
+
+/* Итоги под картой */
 .public-map-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 17px; }
 .public-map-summary > div { display: flex; flex-direction: column; gap: 5px; padding: 15px 17px; border: 1px solid #e9efee; border-radius: 11px; background: #fbfdfd; }
 .public-map-summary strong { color: #153e43; font-size: 22px; }
-.public-map-summary span { color: #829397; font-size: 10px; }
-.public-map-disclaimer { margin-top: 16px; color: #89999b; font-size: 10px; line-height: 1.7; }
-@media (max-width: 760px) { .public-map-page { padding: 22px 14px 55px; } .public-map-hero { align-items: stretch; flex-direction: column; padding: 30px 23px; gap: 25px; } .public-map-hero-stat { flex-basis: auto; } .public-map-workspace { padding: 19px 13px; } .public-map-section-heading { align-items: stretch; flex-direction: column; } .public-map-period select { width: 100%; } .public-map-summary { grid-template-columns: 1fr; } }
+.public-map-summary span { color: #5a6f74; font-size: 12px; }
+.public-map-disclaimer { margin-top: 16px; color: #5a6f74; font-size: 12px; line-height: 1.7; }
+
+@media (max-width: 760px) {
+  .public-map-page { padding: 16px 14px 55px; }
+  .public-map-hero { padding: 20px; flex-direction: column; align-items: stretch; }
+  .public-map-hero-side { justify-content: space-between; }
+  .public-map-workspace { padding: 14px 12px; }
+  .public-map-toolbar { flex-direction: column; align-items: stretch; }
+  .public-map-period select { width: 100%; }
+  .public-map-workspace .city-map-canvas { height: 60vh; min-height: 360px; }
+  .public-map-summary { grid-template-columns: 1fr; }
+}

@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
+import { ReplyDraft } from "./ReplyDraft";
 import { api } from "../api";
 import { STATUS_RU, ago } from "../format";
 import type { Cluster, ClusterStatus, Complaint } from "../types";
+import { AiBrief } from "./AiBrief";
 
 interface Props {
   clusters: Cluster[];
@@ -375,6 +377,12 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
               </div>
             </div>
 
+            <AiBrief
+              url={`/api/ai/clusters/${selected.id}/brief`}
+              field="brief"
+              label="Сводка и кому передать"
+            />
+
             <div className="incident-complaints-heading">
               <h3>Обращения жителей</h3>
               <span>{complaints.length}</span>
@@ -419,9 +427,11 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
 
                     {complaint.ai && <GeminiCard ai={complaint.ai} />}
 
+                                       <ReplyDraft complaintId={complaint.id} />
+
                     {complaint.urgencyReasons.length > 0 && (
                       <div className="incident-ai-reasons">
-                        <strong>Почему AI определил такую срочность:</strong>
+                        <strong>Почему ИИ определил такую срочность:</strong>
                         <ul>
                           {complaint.urgencyReasons.map((reason, index) => (
                             <li key={index}>{reason}</li>

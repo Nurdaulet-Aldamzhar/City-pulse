@@ -128,4 +128,39 @@ export class GeminiService {
       clearTimeout(timer);
     }
   }
+
+  /**
+   * Свободный текстовый запрос: для сводок, черновиков ответов и отчётов.
+   * Возвращает null, если Gemini выключен или не ответил.
+   */
+  async ask(prompt: string): Promise<string | null> {
+    if (!this.key) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': this.key },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.3 },
+          }),
+          signal: controller.signal,
+        },
+      );
+      if (!res.ok) {
+        this.log.warn(`Gemini ответил ${res.status}`);
+        return null;
+      }
+      const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    } catch (e) {
+      this.log.warn(`Gemini недоступен: ${(e as Error).message}`);
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }

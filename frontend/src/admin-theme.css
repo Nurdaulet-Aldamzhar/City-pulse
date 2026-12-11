@@ -223,3 +223,21 @@
 .gem-advice { margin-top: 12px; border-color: #b6e3dc; background: #fff; }
 .gem-advice span { color: #087d80; }
 @media (max-width: 640px) { .gem-grid { grid-template-columns: 1fr; } }
+.ai-brief { margin-top: 12px; }
+.ai-brief__btn { padding: 9px 14px; border: 1px solid #8de0d4; border-radius: 9px; background: rgba(141,224,212,.12); color: #8de0d4; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ai-brief__btn:disabled { opacity: .6; cursor: wait; }
+.ai-brief__text { margin-top: 10px; white-space: pre-line; font-size: 14px; line-height: 1.7; }
+.ai-brief__error { margin-top: 10px; color: #ff9b8f; font-size: 13px; }
+.admin-section > .ai-brief .ai-brief__btn { color: #087d80; border-color: #0d9488; background: #eaf7f4; }
+.admin-section > .ai-brief .ai-brief__text { color: #18343b; }
+.incident-modal .ai-brief { margin: 12px 0; }
+.incident-modal .ai-brief__btn { color: #087d80; border-color: #0d9488; background: #eaf7f4; }
+.incident-modal .ai-brief__text { color: #18343b; }
+.incident-complaint-card .ai-brief { display: inline-block; margin: 8px 10px 0 0; vertical-align: top; }
+.incident-complaint-card .ai-brief__text { display: block; max-width: 520px; }
+.reply-draft { margin-top: 10px; }
+.reply-draft__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.incident-modal .reply-draft .ai-brief__btn { color: #087d80; border-color: #0d9488; background: #eaf7f4; }
+.reply-draft__text { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid #dce7e6; border-radius: 9px; font: inherit; font-size: 14px; line-height: 1.6; color: #18343b; resize: vertical; box-sizing: border-box; }
+.reply-draft__send { margin-top: 8px; padding: 9px 16px; border: 0; border-radius: 9px; background: #0d9488; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.reply-draft__send:disabled { background: #8fbfb9; cursor: default; }

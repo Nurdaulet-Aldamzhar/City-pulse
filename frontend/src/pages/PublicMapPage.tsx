@@ -86,35 +86,41 @@ export function PublicMapPage() {
 
   return (
     <main className="public-map-page">
-      <section className="public-map-hero">
+      <section className="public-map-hero public-map-hero--compact">
         <div className="public-map-hero-copy">
           <span className="public-map-eyebrow">CITYPULSE AI · ОТКРЫТАЯ КАРТА</span>
-          <h1>Городские проблемы<br /><span>на одной карте.</span></h1>
-          <p>
-            Посмотрите, где жители сообщают о городских проблемах. Выбирайте
-            категории и период, чтобы лучше понимать ситуацию в городе.
-          </p>
-          <div className="public-map-hero-actions">
-            <Link to="/report" className="public-map-primary-button">
-              Сообщить о проблеме <span>↗</span>
-            </Link>
-            <span className="public-map-live-note"><i /> Данные из обращений жителей</span>
-          </div>
+          <h1>
+            Городские проблемы <span>на одной карте.</span>
+          </h1>
         </div>
-        <div className="public-map-hero-stat">
-          <span className="public-map-stat-icon">⌖</span>
-          <strong>{loading ? "—" : visibleCount.toLocaleString("ru-RU")}</strong>
-          <span>обращений на карте</span>
-          <small>Выбранный период и категория</small>
+        <div className="public-map-hero-side">
+          <div className="public-map-hero-count">
+            <strong>{loading ? "—" : visibleCount.toLocaleString("ru-RU")}</strong>
+            <span>обращений на карте</span>
+          </div>
+          <Link to="/report" className="public-map-primary-button">
+            Сообщить о проблеме <span>↗</span>
+          </Link>
         </div>
       </section>
 
       <section className="public-map-workspace">
-        <div className="public-map-section-heading">
-          <div>
-            <span className="public-map-eyebrow">МОНИТОРИНГ ГОРОДА</span>
-            <h2>Интерактивная карта</h2>
-            <p>Нажмите на отметку, чтобы посмотреть категорию и место обращения.</p>
+        <div className="public-map-toolbar">
+          <div className="public-map-filter-row" aria-label="Фильтр по категориям">
+            {CATEGORIES.map((item) => {
+              const selected = item.id === "all" ? category === null : category === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`public-map-filter ${selected ? "is-active" : ""}`}
+                  onClick={() => setCategory(item.id === "all" ? null : item.id)}
+                  aria-pressed={selected}
+                >
+                  <span>{item.icon}</span>{item.label}
+                </button>
+              );
+            })}
           </div>
           <label className="public-map-period">
             <span>Период</span>
@@ -124,23 +130,6 @@ export function PublicMapPage() {
               ))}
             </select>
           </label>
-        </div>
-
-        <div className="public-map-filter-row" aria-label="Фильтр по категориям">
-          {CATEGORIES.map((item) => {
-            const selected = item.id === "all" ? category === null : category === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`public-map-filter ${selected ? "is-active" : ""}`}
-                onClick={() => setCategory(item.id === "all" ? null : item.id)}
-                aria-pressed={selected}
-              >
-                <span>{item.icon}</span>{item.label}
-              </button>
-            );
-          })}
         </div>
 
         {error && (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { tokenStore } from "../api";
 import "./Header.css";
 
 interface HeaderProps {
@@ -32,6 +33,11 @@ export function Header({ isAuthenticated }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
+  // Админку показываем только тому, кто уже вошёл как администратор,
+  // или когда он находится на её страницах. Прямая ссылка /#/admin работает всегда.
+  const showAdmin =
+    Boolean(tokenStore.get()) || location.pathname.startsWith("/admin");
+
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
@@ -57,10 +63,8 @@ export function Header({ isAuthenticated }: HeaderProps) {
           <NavLink to="/" end>
             Главная
           </NavLink>
-          <NavLink to="/report">Подать обращение</NavLink>
           <NavLink to="/map">Карта проблем</NavLink>
-          <NavLink to="/admin">Администрации</NavLink>
-
+                    <NavLink to="/admin">Администрация</NavLink>
           <div className="cp-site-header__nav-extra">
             <Link to={isAuthenticated ? "/account" : "/login"}>
               {isAuthenticated ? "Личный кабинет" : "Войти"}

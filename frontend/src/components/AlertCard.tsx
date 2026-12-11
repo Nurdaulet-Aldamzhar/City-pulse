@@ -1,5 +1,6 @@
 import { oneIn } from '../format';
 import type { Alert } from '../types';
+import { AiBrief } from './AiBrief';
 import { Sparkline } from './Sparkline';
 
 interface Props {
@@ -7,10 +8,10 @@ interface Props {
   onShowOnMap: (alert: Alert) => void;
 }
 
-/** Сигнал AI: «Emerging issue detected». */
+/** Сигнал ИИ: «Emerging issue detected». */
 export function AlertCard({ alert: a, onShowOnMap }: Props) {
   return (
-    <article className="alert" aria-label="AI-сигнал">
+    <article className="alert" aria-label="ИИ-сигнал">
       <div>
         <div className="alert-head">
           <span className="live" />
@@ -25,6 +26,13 @@ export function AlertCard({ alert: a, onShowOnMap }: Props) {
         <button className="btn" type="button" onClick={() => onShowOnMap(a)}>
           Показать на карте
         </button>
+        {a.clusterId && (
+          <AiBrief
+            url={`/api/ai/clusters/${a.clusterId}/brief`}
+            field="brief"
+            label="Сводка и кому передать"
+          />
+        )}
       </div>
       <div>
         <Sparkline series={a.series} expected={a.expected} windowHours={a.windowHours} category={a.category} />

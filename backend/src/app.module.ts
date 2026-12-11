@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
+import { AiModule } from "./ai/ai.module";
 import { AlertsModule } from "./alerts/alerts.module";
 import { AuthModule } from "./auth/auth.module";
 import { ClustersModule } from "./clusters/clusters.module";
@@ -31,6 +32,7 @@ import { NotificationsModule } from "./notifications/notifications.module";
     AlertsModule,
     StatsModule,
     NotificationsModule,
+    AiModule,
     SeedModule,
   ],
   controllers: [MetaController, EventsController],
