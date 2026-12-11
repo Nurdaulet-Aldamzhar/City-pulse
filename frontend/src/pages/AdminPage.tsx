@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { AiBrief } from "../components/AiBrief";
 import { Link } from "react-router-dom";
-import { tokenStore } from "../api";
+import { adminNameStore, tokenStore } from "../api";
 import { AlertCard } from "../components/AlertCard";
 import { AuthForm } from "../components/AuthForm";
 import { CategoryList } from "../components/CategoryList";
 import { CityMap } from "../components/CityMap";
 import { Feed } from "../components/Feed";
 import { IncidentsTable } from "../components/IncidentsTable";
+import { AuditLog } from "../components/AuditLog";
+import { SlaPanel } from "../components/SlaPanel";
 import { CAT_RU, PERIODS, fmt } from "../format";
 import { useAdminData } from "../hooks/useAdminData";
 import type { Alert, AppConfig, CategoryId } from "../types";
@@ -17,6 +19,7 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [token, setToken] = useState(tokenStore.get());
   const [attempted, setAttempted] = useState(false);
+  const [adminName, setAdminName] = useState(adminNameStore.get());
 
   const { data, status, error, live, reload } = useAdminData(hours, token);
 
@@ -138,6 +141,24 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
             Последние обращения
           </button>
 
+          <button
+            type="button"
+            className="admin-nav-item"
+            onClick={() => goToSection("sla")}
+          >
+            <span className="admin-nav-icon">⏱</span>
+            Сроки и просрочки
+          </button>
+
+          <button
+            type="button"
+            className="admin-nav-item"
+            onClick={() => goToSection("audit")}
+          >
+            <span className="admin-nav-icon">☰</span>
+            Журнал действий
+          </button>
+
           <Link className="admin-nav-item" to="/admin/photos">
             <span className="admin-nav-icon">▧</span>
             Фотообращения и ИИ
@@ -166,6 +187,19 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
           </div>
 
           <div className="admin-topbar-actions">
+            <input
+              className="admin-name-input"
+              type="text"
+              value={adminName}
+              maxLength={60}
+              placeholder="Ваше имя для журнала"
+              aria-label="Ваше имя для журнала действий"
+              onChange={(event) => {
+                setAdminName(event.target.value);
+                adminNameStore.set(event.target.value);
+              }}
+            />
+
             <span className="live-pill" data-state={live ? "on" : "off"}>
               <span className="live-dot" />
               {live ? "Онлайн" : "Нет связи"}
@@ -360,6 +394,31 @@ export function AdminPage({ config }: { config: AppConfig | null }) {
                 </div>
 
                 <IncidentsTable clusters={clusters} onChanged={reload} />
+              </section>
+
+              <section className="admin-section" id="sla">
+                <div className="admin-section-heading">
+                  <div>
+                    <h2>Сроки и просрочки</h2>
+                    <p>Как быстро решаются инциденты и что просрочено</p>
+                  </div>
+                  <span className="admin-period-label">
+                    {period?.label ?? "Выбранный период"}
+                  </span>
+                </div>
+
+                <SlaPanel hours={hours} />
+              </section>
+
+              <section className="admin-section" id="audit">
+                <div className="admin-section-heading">
+                  <div>
+                    <h2>Журнал действий</h2>
+                    <p>Кто и когда менял статусы, отвечал жителям и передавал инциденты</p>
+                  </div>
+                </div>
+
+                <AuditLog />
               </section>
 
               <section className="admin-section" id="activity">

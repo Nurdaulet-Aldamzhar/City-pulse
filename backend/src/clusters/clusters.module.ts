@@ -5,5 +5,6 @@ import { ClustersService } from './clusters.service';
 @Module({
   controllers: [ClustersController],
   providers: [ClustersService],
+  exports: [ClustersService],
 })
 export class ClustersModule {}

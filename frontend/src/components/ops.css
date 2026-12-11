@@ -1,0 +1,46 @@
+/* Журнал действий, сроки решения и передача в службы. Цвета взяты из admin-theme.css. */
+.ops-card { background: #fff; border: 1px solid #dce7e6; border-radius: 20px; padding: 20px; color: #18343b; display: flex; flex-direction: column; gap: 14px; }
+.ops-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ops-toolbar select, .ops-handoff select, .ops-handoff textarea, .admin-name-input { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid #dce7e6; border-radius: 9px; background: #fff; color: #18343b; box-sizing: border-box; }
+.ops-handoff textarea { width: 100%; resize: vertical; }
+.ops-muted { color: #5d7a80; font-size: 13px; margin: 0; }
+.ops-ok { color: #0a7a52; font-size: 14px; margin: 0; }
+.ops-error { color: #c0392b; font-size: 14px; margin: 0; }
+.ops-danger { color: #c0392b; font-weight: 700; }
+.ops-nowrap { white-space: nowrap; }
+.ops-h3 { margin: 6px 0 0; font-size: 15px; }
+.ops-scroll { overflow-x: auto; }
+
+.ops-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ops-table th { text-align: left; padding: 8px 10px; color: #5d7a80; font-weight: 600; border-bottom: 1px solid #dce7e6; white-space: nowrap; }
+.ops-table td { padding: 8px 10px; border-bottom: 1px solid #eef3f2; vertical-align: top; }
+.ops-details { max-width: 520px; word-break: break-word; }
+
+.ops-btn { align-self: flex-start; padding: 8px 14px; border: 1px solid #0d9488; border-radius: 9px; background: #eaf7f4; color: #087d80; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ops-btn:disabled { opacity: .6; cursor: wait; }
+.ops-btn-primary { background: #0d9488; color: #fff; }
+.ops-link { border: 0; background: none; padding: 0; color: #087d80; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+.ops-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #eaf7f4; color: #087d80; white-space: nowrap; }
+.ops-tag-reply_sent { background: #eef2ff; color: #4338ca; }
+.ops-tag-handoff_sent { background: #e8f7ee; color: #0a7a52; }
+.ops-tag-handoff_recorded { background: #fff6e0; color: #9a6700; }
+.ops-tag-handoff_failed { background: #fdecea; color: #c0392b; }
+
+.ops-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.ops-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px; border: 1px solid #dce7e6; border-radius: 14px; background: #f7fbfa; }
+.ops-stat span { font-size: 12px; color: #5d7a80; }
+.ops-stat strong { font-size: 24px; }
+.ops-stat small { font-size: 12px; color: #5d7a80; }
+.ops-stat-danger { border-color: #f1b7b0; background: #fdf3f1; }
+.ops-stat-danger strong { color: #c0392b; }
+.ops-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+
+.ops-handoff { margin: 12px 0; }
+.ops-handoff-body { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 12px; border: 1px solid #dce7e6; border-radius: 12px; background: #f7fbfa; color: #18343b; }
+.ops-label { font-size: 12px; font-weight: 700; color: #5d7a80; }
+.ops-preview summary { cursor: pointer; font-size: 13px; color: #087d80; font-weight: 700; }
+.ops-preview pre { white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+.ops-history ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+
+.admin-name-input { width: 190px; }

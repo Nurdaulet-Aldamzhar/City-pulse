@@ -3,11 +3,13 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { AiModule } from "./ai/ai.module";
 import { AlertsModule } from "./alerts/alerts.module";
+import { AuditModule } from "./audit/audit.module";
 import { AuthModule } from "./auth/auth.module";
 import { ClustersModule } from "./clusters/clusters.module";
 import { ComplaintsModule } from "./complaints/complaints.module";
 import { CoreModule } from "./core/core.module";
 import { EventsController } from "./events/events.controller";
+import { HandoffModule } from "./handoff/handoff.module";
 import { MetaController } from "./meta/meta.controller";
 import { SeedModule } from "./seed/seed.module";
 import { StatsModule } from "./stats/stats.module";
@@ -26,6 +28,7 @@ import { NotificationsModule } from "./notifications/notifications.module";
       ],
     }),
     CoreModule,
+    AuditModule,
     AuthModule,
     ComplaintsModule,
     ClustersModule,
@@ -33,6 +36,7 @@ import { NotificationsModule } from "./notifications/notifications.module";
     StatsModule,
     NotificationsModule,
     AiModule,
+    HandoffModule,
     SeedModule,
   ],
   controllers: [MetaController, EventsController],

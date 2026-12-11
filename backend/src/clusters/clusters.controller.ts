@@ -1,5 +1,7 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Query, Req, UseGuards } from '@nestjs/common';
 import { IsIn } from 'class-validator';
+import type { Request } from 'express';
+import { AuditService } from '../audit/audit.service';
 import { CLUSTER_STATUSES } from '../common/categories';
 import { ClusterStatus } from '../common/types';
 import { AdminGuard } from '../core/admin.guard';
@@ -17,6 +19,7 @@ export class ClustersController {
   constructor(
     private readonly clusters: ClustersService,
     private readonly events: EventsService,
+    private readonly audit: AuditService,
   ) {}
 
   @Get()
@@ -25,8 +28,11 @@ export class ClustersController {
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateClusterStatusDto) {
-    this.clusters.setStatus(id, dto.status);
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateClusterStatusDto, @Req() req: Request) {
+    const from = this.clusters.setStatus(id, dto.status);
+    if (from !== dto.status) {
+      this.audit.log(req, 'cluster_status', 'cluster', id, { from, to: dto.status });
+    }
     this.events.emit('cluster', { id, status: dto.status });
     return { ok: true };
   }

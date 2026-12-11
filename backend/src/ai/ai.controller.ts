@@ -1,8 +1,10 @@
 import {
-  Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Query,
+  Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Post, Query, Req,
   ServiceUnavailableException, UseGuards,
 } from '@nestjs/common';
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import type { Request } from 'express';
+import { AuditService } from '../audit/audit.service';
 import { CATEGORIES } from '../common/categories';
 import { CategoryId } from '../common/types';
 import { HOUR } from '../common/util';
@@ -34,6 +36,7 @@ export class AiController {
     private readonly gemini: GeminiService,
     private readonly config: AppConfigService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   private async cached(key: string, prompt: string): Promise<string> {
@@ -93,8 +96,13 @@ export class AiController {
 
   /** Отправляет жителю ответ (текст уже отредактирован администратором) в личный кабинет. */
   @Post('complaints/:id/send')
-  send(@Param('id', ParseIntPipe) id: number, @Body() dto: SendReplyDto) {
-    return this.notifications.sendReplyToOwner(id, dto.message.trim());
+  send(@Param('id', ParseIntPipe) id: number, @Body() dto: SendReplyDto, @Req() req: Request) {
+    const message = dto.message.trim();
+    const result = this.notifications.sendReplyToOwner(id, message);
+    this.audit.log(req, 'reply_sent', 'complaint', id, {
+      message: message.length > 200 ? `${message.slice(0, 200)}…` : message,
+    });
+    return result;
   }
 
   /** Отчёт за период: что происходило в городе, где хуже всего, на что обратить внимание. */

@@ -1,0 +1,39 @@
+{
+  "services": [
+    {
+      "id": "roads",
+      "name": "Дорожная служба",
+      "email": "roads@example.kz",
+      "webhookUrl": "",
+      "categories": ["roads"]
+    },
+    {
+      "id": "lighting",
+      "name": "Горсвет",
+      "email": "gorsvet@example.kz",
+      "webhookUrl": "",
+      "categories": ["lighting"]
+    },
+    {
+      "id": "waste",
+      "name": "Служба вывоза мусора и благоустройства",
+      "email": "waste@example.kz",
+      "webhookUrl": "",
+      "categories": ["waste"]
+    },
+    {
+      "id": "heating",
+      "name": "Теплоснабжающая организация",
+      "email": "heat@example.kz",
+      "webhookUrl": "",
+      "categories": ["heating"]
+    },
+    {
+      "id": "uk",
+      "name": "Управляющая компания / ЖКХ",
+      "email": "uk@example.kz",
+      "webhookUrl": "",
+      "categories": ["other"]
+    }
+  ]
+}

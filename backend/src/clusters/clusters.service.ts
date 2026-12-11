@@ -46,8 +46,27 @@ export class ClustersService {
     }));
   }
 
-  setStatus(id: number, status: ClusterStatus): void {
-    const { changes } = this.db.run('UPDATE clusters SET status = ? WHERE id = ?', status, id);
-    if (changes === 0) throw new NotFoundException('Инцидент не найден');
+  /**
+   * Меняет статус и запоминает момент решения (resolved_at), по нему считаются сроки.
+   * Возвращает прежний статус, чтобы вызывающий мог записать переход в журнал.
+   */
+  setStatus(id: number, status: ClusterStatus): ClusterStatus {
+    const prev = this.db.get<{ status: ClusterStatus }>('SELECT status FROM clusters WHERE id = ?', id);
+    if (!prev) throw new NotFoundException('Инцидент не найден');
+    if (prev.status === status) return prev.status;
+
+    this.db.run(
+      'UPDATE clusters SET status = ?, resolved_at = ? WHERE id = ?',
+      status,
+      status === 'resolved' ? Date.now() : null,
+      id,
+    );
+    return prev.status;
+  }
+
+  getStatus(id: number): ClusterStatus {
+    const row = this.db.get<{ status: ClusterStatus }>('SELECT status FROM clusters WHERE id = ?', id);
+    if (!row) throw new NotFoundException('Инцидент не найден');
+    return row.status;
   }
 }

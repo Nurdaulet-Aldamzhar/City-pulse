@@ -153,6 +153,22 @@ export class DatabaseService implements OnModuleDestroy {
         "ALTER TABLE complaints ADD COLUMN status TEXT NOT NULL DEFAULT 'submitted'",
       );
     }
+
+    const clusterColumns = new Set(
+      (
+        this.db.prepare("PRAGMA table_info(clusters)").all() as Array<{
+          name: string;
+        }>
+      ).map((column) => column.name),
+    );
+
+    if (!clusterColumns.has("resolved_at")) {
+      this.db.exec("ALTER TABLE clusters ADD COLUMN resolved_at INTEGER");
+      // Для уже решённых инцидентов берём время последнего обращения как приближение.
+      this.db.exec(
+        "UPDATE clusters SET resolved_at = last_at WHERE status = 'resolved'",
+      );
+    }
   }
 
   all<T>(sql: string, ...params: SqlParam[]): T[] {

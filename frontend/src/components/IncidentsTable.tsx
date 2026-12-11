@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ReplyDraft } from "./ReplyDraft";
+import { HandoffPanel } from "./HandoffPanel";
 import { api } from "../api";
 import { STATUS_RU, ago } from "../format";
 import type { Cluster, ClusterStatus, Complaint } from "../types";
@@ -381,6 +382,13 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
               url={`/api/ai/clusters/${selected.id}/brief`}
               field="brief"
               label="Сводка и кому передать"
+            />
+                        <HandoffPanel
+              cluster={selected}
+              onDone={onChanged}
+              onStatusChanged={(status) =>
+                setSelected((prev) => (prev ? { ...prev, status } : prev))
+              }
             />
 
             <div className="incident-complaints-heading">

@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'cp_token';
+const NAME_KEY = 'cp_admin_name';
 
 /** Токен администратора живёт только в этой вкладке (sessionStorage). */
 export const tokenStore = {
@@ -14,6 +15,27 @@ export const tokenStore = {
       sessionStorage.setItem(TOKEN_KEY, value);
     } catch {
       /* приватный режим: токен просто не запомнится */
+    }
+  },
+};
+
+/**
+ * Имя сотрудника для журнала действий. Токен общий, поэтому по нему не понять, кто что сделал.
+ * Имя хранится в браузере и уходит в заголовке X-Admin-Name.
+ */
+export const adminNameStore = {
+  get(): string {
+    try {
+      return localStorage.getItem(NAME_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  },
+  set(value: string): void {
+    try {
+      localStorage.setItem(NAME_KEY, value);
+    } catch {
+      /* имя просто не запомнится */
     }
   },
 };
@@ -43,6 +65,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.body) headers.set('content-type', 'application/json');
   const token = tokenStore.get();
   if (token) headers.set('x-admin-token', token);
+  // HTTP-заголовки не принимают кириллицу, поэтому имя кодируется.
+  const name = adminNameStore.get().trim();
+  if (name) headers.set('x-admin-name', encodeURIComponent(name));
 
   let res: Response;
   try {
