@@ -1,0 +1,60 @@
+/* ═══ CityPulse AI — общая тема. Подключается ПОСЛЕДНЕЙ (см. main.tsx) ═══ */
+:root {
+  --bg: #f4f7f6;
+  --text: #0b1f2a;
+  --f-display: "Onest", "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+  --cp-accent: #087d80;
+  --cp-accent-dark: #066669;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--f-display);
+  background: #f4f7f6;
+  color: #0b1f2a;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: #b6efe6; color: #04222a; }
+:focus-visible { outline: 2px solid #0fb5a4; outline-offset: 2px; }
+
+/* кнопки и поля по всему сайту */
+.btn { border-radius: 11px; font-weight: 600; }
+.btn.primary {
+  background: linear-gradient(135deg, #0fb5a4, #087d80);
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(8, 125, 128, .25), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.btn.primary:hover { background: linear-gradient(135deg, #0fb5a4, #066669); }
+.form-card input:focus, .form-card textarea:focus { border-color: #0fb5a4; box-shadow: 0 0 0 4px rgba(15,181,164,.14); }
+
+/* страница подачи и карты: тёмный hero в стиле главной */
+.report-page__hero {
+  background:
+    radial-gradient(700px 320px at 85% -20%, rgba(20,200,180,.28), transparent 60%),
+    #071c26 !important;
+  border-radius: 24px;
+}
+.report-page__hero h1 { font-weight: 700 !important; letter-spacing: -.04em !important; }
+.report-page__form-card, .report-page__guide-card, .report-page__bottom {
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(11,31,42,.04), 0 12px 32px rgba(11,31,42,.05);
+}
+
+/* админка: прилипание под новой шапкой */
+.admin-layout { min-height: calc(100vh - var(--cp-header-h, 68px)); }
+@media (min-width: 761px) {
+  .admin-sidebar { top: var(--cp-header-h, 68px); height: calc(100vh - var(--cp-header-h, 68px)); }
+}
+.admin-kpi { transition: transform .2s, box-shadow .2s; }
+.admin-kpi:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(11,31,42,.08); }
+
+/* список «Последние обращения» в админке был без стилей */
+#activity ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#activity li {
+  padding: 12px 14px; border: 1px solid #e7edf0; border-radius: 12px; background: #fafcfc;
+  font-size: 13px; line-height: 1.5;
+}
+
+.app-loading { color: #5b6f78; }
+.app-loading__spinner { border-color: #cfe5e2 !important; border-top-color: #0fb5a4 !important; }

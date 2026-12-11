@@ -1,0 +1,225 @@
+/* ═══ CityPulse AI — тема админки и публичной карты (подключается после theme.css) ═══ */
+
+/* ───────── АДМИНКА: каркас ───────── */
+.admin-layout {
+  --admin-bg: #eff4f4;
+  --admin-border: #e1e9ea;
+  --admin-muted: #6b7f87;
+  --admin-shadow: 0 1px 2px rgba(11,31,42,.04), 0 8px 24px rgba(11,31,42,.05);
+  background: #eff4f4;
+  font-family: var(--f-display);
+}
+.admin-sidebar {
+  background:
+    radial-gradient(420px 260px at 0% 0%, rgba(20,200,180,.16), transparent 70%),
+    #071c26;
+  border-right: 1px solid rgba(255,255,255,.04);
+}
+.admin-brand-icon { background: linear-gradient(135deg, #14c8b4, #087d80) !important; border-radius: 12px; }
+.admin-brand, .admin-brand * { text-decoration: none !important; }
+.admin-sidebar-label { letter-spacing: .14em; color: #5f8186; }
+.admin-nav-item {
+  position: relative; border-radius: 11px; color: #a9c2c4; font-weight: 550;
+  transition: background .18s, color .18s;
+}
+.admin-nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.admin-nav-item.active, .admin-nav-item.is-active, .admin-nav-item[aria-current="page"], .admin-nav-item:first-child {
+  background: linear-gradient(90deg, rgba(20,200,180,.2), rgba(20,200,180,.04));
+  color: #5eead4;
+}
+.admin-nav-item:first-child::before {
+  content: ""; position: absolute; left: -17px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: #5eead4;
+}
+.admin-nav-count { background: rgba(255,255,255,.1); color: #dff5f2; }
+.admin-nav-count.alert-count { background: #ef4444; color: #fff; }
+.admin-system-status { border-radius: 12px; background: rgba(255,255,255,.05); }
+.admin-system-status strong { display: block; color: #e6f4f2; font-size: 12px; }
+.admin-system-status small { display: block; margin-top: 2px; color: #7fa3a7; font-size: 11px; }
+
+.admin-topbar {
+  position: sticky; top: var(--cp-header-h, 68px); z-index: 15;
+  min-height: 64px; padding: 12px 36px;
+  background: rgba(239,244,244,.85); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--admin-border);
+}
+.live-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px;
+  background: #e4f7ef; color: #0b7a55; font-size: 12px; font-weight: 650;
+}
+.live-pill[data-state="off"] { background: #fde8e6; color: #b3261e; }
+.live-pill .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(11,122,85,.18); }
+.admin-refresh-button { border-radius: 10px; font-weight: 600; }
+
+.admin-content { padding-top: 28px; }
+.admin-page-heading h1 { font-size: clamp(28px, 3vw, 36px); font-weight: 700; letter-spacing: -.035em; }
+.admin-page-heading .eyebrow { color: #087d80; letter-spacing: .14em; }
+.admin-period-control select { border-radius: 10px; padding: 9px 12px; font-weight: 550; }
+.admin-section-heading h2 { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+.admin-section-heading p { font-size: 12.5px; }
+.admin-ai-badge { padding: 6px 11px; border-radius: 99px; background: #e0f6f2; color: #066b6d; font-weight: 700; letter-spacing: .06em; }
+
+/* ───────── KPI ───────── */
+.admin-kpi {
+  padding: 22px; border-radius: 18px; border: 1px solid var(--admin-border);
+  background: #fff;
+}
+.admin-kpi::after {
+  content: ""; position: absolute; right: -40px; top: -40px; width: 130px; height: 130px; border-radius: 50%;
+  background: var(--k, #3975ce); opacity: .07;
+}
+.admin-kpi-blue { --k: #3975ce; } .admin-kpi-purple { --k: #8060ca; } .admin-kpi-green { --k: #25966b; } .admin-kpi-orange { --k: #e08a2c; }
+.admin-kpi-icon { width: 42px; height: 42px; border-radius: 12px; font-size: 19px; }
+.admin-kpi-indicator { color: var(--k); font-size: 9px; }
+.admin-kpi .v { margin-top: 20px; font-size: 38px; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.admin-kpi .k { margin-top: 6px; font-size: 12.5px; font-weight: 550; color: #5b6f78; }
+
+/* ───────── AI-сигнал ───────── */
+.alert {
+  border-radius: 20px;
+  background:
+    radial-gradient(520px 260px at 100% 0%, rgba(20,200,180,.18), transparent 65%),
+    linear-gradient(135deg, #071c26, #0b2f38);
+  border: 1px solid rgba(94,234,212,.12);
+  box-shadow: 0 20px 40px rgba(7,28,38,.18);
+}
+.alert-head { color: #fca5a5; letter-spacing: .12em; }
+.alert-ok { border-radius: 14px; background: #e8f7f2; border: 1px solid #c8ece1; color: #0b6a52; font-size: 14px; }
+
+/* ───────── Карта и категории ───────── */
+.admin-data-grid .city-map-shell, .city-map-shell { border-radius: 20px; border: 1px solid var(--admin-border); background: #fff; overflow: hidden; }
+.city-map-toolbar { padding: 18px 20px; }
+.city-map-title { font-size: 15px; font-weight: 650; }
+.city-map-expand { border-radius: 9px; }
+.city-map-legend { padding: 12px 20px; }
+.category-dashboard { border-radius: 20px; border: 1px solid var(--admin-border); background: #fff; box-shadow: var(--admin-shadow); }
+.category-dashboard-title { font-size: 15px; font-weight: 650; }
+.category-dashboard-total { background: #e0f6f2; color: #066b6d; border-radius: 10px; font-weight: 700; }
+.category-all.selected, .category-item.selected { border-color: #0fb5a4; background: #eefaf8; }
+.category-item { border-radius: 14px; transition: background .18s; }
+.category-item:hover { background: #f4f9f9; }
+.category-progress { border-radius: 99px; }
+
+/* ───────── Таблица инцидентов ───────── */
+.incidents-section {
+  border-radius: 20px; border: 1px solid var(--admin-border); background: #fff;
+  box-shadow: var(--admin-shadow); padding: 24px;
+}
+.incidents-header h2, .incidents-header h3 { font-size: 20px; font-weight: 650; letter-spacing: -.025em; }
+.incident-count { border-radius: 99px; background: #eef4f4; color: #4b6169; font-weight: 650; }
+.incident-export-button { background: linear-gradient(135deg, #0fb5a4, #087d80); border-radius: 10px; font-weight: 600; box-shadow: 0 6px 14px rgba(8,125,128,.22); }
+.incident-filters input, .incident-filters select {
+  border: 1px solid var(--admin-border); border-radius: 11px; background: #f7fafa; padding: 11px 14px;
+}
+.incident-filters input:focus, .incident-filters select:focus { outline: none; border-color: #0fb5a4; box-shadow: 0 0 0 4px rgba(15,181,164,.13); background: #fff; }
+.incidents-table-wrap { max-height: 620px; overflow: auto; border: 1px solid var(--admin-border); border-radius: 14px; }
+.incidents-table th {
+  position: sticky; top: 0; z-index: 2; background: #f3f7f7; color: #5b6f78;
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+}
+.incidents-table tbody tr { transition: background .15s; }
+.incidents-table tbody tr:hover { background: #f5fafa; }
+.incidents-table td:nth-child(1) { color: #8a9ba2; font: 12px var(--f-mono); }
+.incident-title-cell { font-weight: 600; color: #0b1f2a; }
+.incidents-table td:nth-child(6) { font-weight: 650; color: #3b525b; }
+.incident-status-select { border: 1px solid var(--admin-border); border-radius: 9px; background: #fff; padding: 6px 8px; font-weight: 550; }
+.incident-details-button { border-radius: 9px; background: #e0f6f2; color: #066b6d; font-weight: 650; }
+.incident-details-button:hover { background: #c9efe9; }
+.incident-modal { border-radius: 22px; }
+
+/* ───────── Последние обращения ───────── */
+#activity .card { border-radius: 20px; border: 1px solid var(--admin-border); box-shadow: var(--admin-shadow); padding: 20px; }
+#activity .card-head { display: none; }
+#activity ul.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#activity ul.feed li {
+  padding: 14px 16px; border: 1px solid var(--admin-border); border-radius: 14px; background: #fafcfc;
+  transition: border-color .18s, background .18s;
+}
+#activity ul.feed li:hover { border-color: #b6e3dc; background: #fff; }
+#activity .feed .t { font-size: 14px; font-weight: 550; line-height: 1.5; color: #0b1f2a; }
+#activity .feed .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; color: #6b7f87; font-size: 12px; }
+#activity .feed .meta > span:not(:first-child)::before { content: "·"; margin-right: 14px; color: #b3c2c6; }
+.admin-footer { color: #8a9ba2; display: flex; justify-content: space-between; gap: 12px; }
+
+/* ───────── ПУБЛИЧНАЯ КАРТА ───────── */
+.public-map-page { background: #f4f7f6; padding-top: 32px; }
+.public-map-hero {
+  position: relative; border-radius: 26px; border: 1px solid rgba(255,255,255,.06);
+  background:
+    radial-gradient(700px 320px at 90% -20%, rgba(20,200,180,.28), transparent 60%),
+    radial-gradient(500px 300px at 0% 120%, rgba(8,125,128,.3), transparent 60%),
+    #071c26;
+}
+.public-map-hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse at 60% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 60% 40%, #000 20%, transparent 75%);
+}
+.public-map-hero h1 { font-weight: 700; letter-spacing: -.045em; }
+.public-map-hero h1 span { background: linear-gradient(100deg, #5eead4, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.public-map-eyebrow { letter-spacing: .14em; }
+.public-map-primary-button { border-radius: 12px; background: linear-gradient(135deg, #14c8b4, #0a9a96); color: #04222a; box-shadow: 0 10px 26px rgba(20,200,180,.3); }
+.public-map-hero-stat { border-radius: 20px; background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); }
+.public-map-hero-stat strong { font-size: 52px; font-variant-numeric: tabular-nums; }
+.public-map-workspace { border-radius: 24px; border-color: var(--line, #e1e9ea); box-shadow: 0 1px 2px rgba(11,31,42,.04), 0 16px 40px rgba(11,31,42,.05); }
+.public-map-section-heading h2 { font-weight: 700; }
+.public-map-filter { border-radius: 99px; padding: 9px 15px; font-size: 12px; }
+.public-map-filter.is-active { background: #071c26; border-color: #071c26; color: #fff; }
+.public-map-summary > div { border-radius: 16px; background: #f6faf9; padding: 18px 20px; }
+.public-map-summary strong { font-size: 28px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.public-map-summary span { font-size: 12px; }
+.public-map-disclaimer { font-size: 11.5px; }
+
+@media (max-width: 900px) {
+  .admin-layout { overflow-x: clip; }
+  .admin-nav-item:first-child::before { display: none; }
+  .admin-topbar { position: static; padding: 12px 18px; }
+  .admin-content { padding: 22px 16px 36px; }
+  .admin-kpi .v { font-size: 30px; }
+  .incidents-section { padding: 16px; }
+}
+@media (max-width: 600px) {
+  .admin-breadcrumb { display: none; }
+  .admin-topbar { justify-content: flex-end; }
+}
+
+/* ───────── Срочность: цветные метки ───────── */
+.urg {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+  font-size: 12px; font-weight: 650; line-height: 1.2; white-space: nowrap;
+  background: #eef3f4; color: #3b525b;
+}
+.urg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.urg-1 { background: #e4f7ef; color: #0b7a55; }
+.urg-2 { background: #fff1d6; color: #8a5a00; }
+.urg-3 { background: #fde4e1; color: #a1281c; }
+.incidents-table td:nth-child(6) { font-weight: inherit; color: inherit; }
+
+/* ───────── Карточка «Разбор Gemini» ───────── */
+.gem {
+  margin: 14px 0 4px; padding: 16px; border-radius: 16px;
+  border: 1px solid #cdeae5;
+  background: linear-gradient(135deg, #f1fbf9, #f7fbff);
+}
+.gem-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gem-title { display: inline-flex; align-items: center; gap: 8px; color: #066b6d; font-size: 13px; font-weight: 700; }
+.gem-title i {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-style: normal; font-size: 12px;
+  background: linear-gradient(135deg, #14c8b4, #087d80); color: #fff;
+}
+.gem-sev { padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; }
+.gem-sev-1 { background: #e4f7ef; color: #0b7a55; }
+.gem-sev-2 { background: #fff1d6; color: #8a5a00; }
+.gem-sev-3 { background: #fde4e1; color: #a1281c; }
+.gem-summary { margin: 12px 0 0; font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #0b1f2a; }
+.gem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.gem-grid > div, .gem-advice { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.75); border: 1px solid rgba(11,31,42,.06); }
+.gem span { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #6b7f87; font-size: 11px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.gem p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #26414b; }
+.gem b { padding: 2px 8px; border-radius: 99px; font-size: 10.5px; letter-spacing: 0; text-transform: none; }
+.gem-ok { background: #e4f7ef; color: #0b7a55; }
+.gem-warn { background: #fde4e1; color: #a1281c; }
+.gem-advice { margin-top: 12px; border-color: #b6e3dc; background: #fff; }
+.gem-advice span { color: #087d80; }
+@media (max-width: 640px) { .gem-grid { grid-template-columns: 1fr; } }

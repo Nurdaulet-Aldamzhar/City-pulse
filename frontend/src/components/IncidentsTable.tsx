@@ -10,12 +10,67 @@ interface Props {
 
 type StatusFilter = "all" | ClusterStatus;
 
+/** Разбор обращения моделью Gemini (приходит только в админском списке). */
+interface AiInsight {
+  summary: string;
+  photoDescription: string;
+  photoMatchesText: boolean | null;
+  severity: number;
+  severityReason: string;
+  advice: string;
+}
+type ComplaintWithAi = Complaint & { ai?: AiInsight | null };
+
+const SEVERITY_RU: Record<number, string> = { 1: "Неудобство", 2: "Заметный риск", 3: "Угроза людям" };
+
+function GeminiCard({ ai }: { ai: AiInsight }) {
+  const level = Math.min(3, Math.max(1, ai.severity || 1));
+  return (
+    <div className="gem">
+      <div className="gem-head">
+        <span className="gem-title"><i>✦</i> Разбор Gemini</span>
+        <span className={`gem-sev gem-sev-${level}`}>
+          Опасность {level}/3 · {SEVERITY_RU[level]}
+        </span>
+      </div>
+
+      {ai.summary && <p className="gem-summary">{ai.summary}</p>}
+
+      <div className="gem-grid">
+        {ai.severityReason && (
+          <div>
+            <span>Почему такая оценка</span>
+            <p>{ai.severityReason}</p>
+          </div>
+        )}
+        {ai.photoDescription && (
+          <div>
+            <span>
+              Что на фото
+              {ai.photoMatchesText === true && <b className="gem-ok">совпадает с текстом</b>}
+              {ai.photoMatchesText === false && <b className="gem-warn">не совпадает с текстом</b>}
+            </span>
+            <p>{ai.photoDescription}</p>
+          </div>
+        )}
+      </div>
+
+      {ai.advice && (
+        <div className="gem-advice">
+          <span>Совет администрации</span>
+          <p>{ai.advice}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function IncidentsTable({ clusters, onChanged }: Props) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const [selected, setSelected] = useState<Cluster | null>(null);
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [complaints, setComplaints] = useState<ComplaintWithAi[]>([]);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [detailsError, setDetailsError] = useState("");
 
@@ -46,7 +101,7 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
     setLoadingDetails(true);
 
     try {
-      const result = await api<Complaint[]>(
+      const result = await api<ComplaintWithAi[]>(
         `/api/complaints?cluster=${cluster.id}`,
       );
       setComplaints(result);
@@ -208,7 +263,9 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
                 <td>{cluster.categoryLabel}</td>
                 <td>{cluster.district?.name ?? "Не определён"}</td>
                 <td>{cluster.count}</td>
-                <td>{cluster.urgencyLabel}</td>
+                <td>
+                  <span className={`urg urg-${cluster.urgency}`}>{cluster.urgencyLabel}</span>
+                </td>
 
                 <td>
                   <select
@@ -302,7 +359,9 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
 
               <div>
                 <span>Срочность</span>
-                <strong>{selected.urgencyLabel}</strong>
+                <strong>
+                  <span className={`urg urg-${selected.urgency}`}>{selected.urgencyLabel}</span>
+                </strong>
               </div>
 
               <div>
@@ -357,6 +416,8 @@ export function IncidentsTable({ clusters, onChanged }: Props) {
                       </span>
                       <span>Срочность: {complaint.urgencyLabel}</span>
                     </div>
+
+                    {complaint.ai && <GeminiCard ai={complaint.ai} />}
 
                     {complaint.urgencyReasons.length > 0 && (
                       <div className="incident-ai-reasons">
